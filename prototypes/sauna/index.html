@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sauna builder prototype</title>
-<meta name="claude:search" content="A playful 3D sauna designer. Pick one of three starter saunas on flat snowy ground, drag windows and walls, or tap a part and type a change in plain words. Drag orange arrows to resize the building or any single part, with live measurements. Add windows, doors, lights and hooks on any wall, snapped to studs or placed freely. A draggable slicer cuts the model open to show named layers, the wood frame and the ground. Pull apart the wall, the frame or the foundation, choose stud or timber framing and eight kinds of foundation, and see warnings for weight, frost and moisture. Makes a cut list, shopping list, rafter drawing and wall framing drawings. A clickable prototype with rough numbers and a scripted helper, like a simple house-building game.">
+<meta name="claude:search" content="A playful 3D sauna designer. Pick one of three starter saunas on flat snowy ground, drag windows and walls, or tap a part and type a change in plain words. Drag orange arrows to resize the building or any single part, with live measurements. Add windows, doors, lights and hooks on any wall, snapped to studs or placed freely. A draggable slicer cuts the model open to show named layers, the wood frame and the ground. Pull apart the wall, the frame or the foundation, choose stud or timber framing and eight kinds of foundation, and see warnings for weight, frost and moisture. Makes a cut list, shopping list, rafter drawing and wall framing drawings. Type anything in plain words and Claude changes the design, inside the app's own building rules. A clickable prototype with rough numbers, like a simple house-building game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -47,6 +47,7 @@ button:disabled{opacity:.4;cursor:default}
 #tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #panel{background:#fff;border-radius:20px;padding:12px;display:grid;gap:10px}
 #reply{margin:0;padding:0 4px;min-height:1.4em}
+#reply{max-height:30vh;overflow:auto}#reply.wait{color:#48615b}#who{font-size:13px;color:#48615b;padding:0 4px}#stop{background:var(--pine)!important}
 #quick{display:flex;gap:8px;flex-wrap:wrap}
 #quick .sw{width:44px;padding:0;border:3px solid #fff;box-shadow:0 0 0 2px #b9c9c5;border-radius:50%}
 form{display:flex;gap:8px}
@@ -146,7 +147,8 @@ svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;s
     <div id="panel">
       <p id="reply" aria-live="polite"></p>
       <div id="quick"></div>
-      <form id="talk"><input id="say" autocomplete="off" aria-label="Say what to change" placeholder="Make the window bigger"><button>Do it</button></form>
+      <form id="talk"><input id="say" autocomplete="off" aria-label="Say what to change" maxlength="1500" placeholder="Make the window bigger"><button id="go">Do it</button><button id="stop" type="button" hidden>Stop</button></form>
+      <small id="who"></small>
     </div>
   </div>
 </div>
@@ -1579,12 +1581,12 @@ function change(fn,msg,resize){
   if(n.step)fitFound(n);
   if(JSON.stringify(n)===JSON.stringify(S))return {ok:false,msg:"It's already as far as it can go that way."};
   const extra=(tidy.shrunk?' I shrank a window so it fits.':'')+(tidy.moved.length?` I moved the ${[...new Set(tidy.moved)].join(' and the ')} to make room.`:'')+notes(S,n);past.push(copy(S));future=[];S=n;
-  if(sel?.id&&!things(S).some(o=>o.id===sel.id))sel=null;if(sel?.kind==='porch'&&!S.porch)sel=null;
+  if(sel?.id&&!cur())sel=null;if(sel?.kind==='porch'&&!S.porch)sel=null;
   return {ok:true,msg:(typeof msg==='function'?msg(n):msg)+extra};
 }
 function act(r){reply(r.msg);refresh();if(r.ok&&!peeled&&!iso&&!bare(S))backUp()}
 const reply=t=>{const e=$('reply');e.textContent=ours(t);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')};
-const cur=()=>sel?.id&&things(S).find(o=>o.id===sel.id);
+const cur=()=>sel?.id&&things(S).find(o=>o.id===sel.id&&o.kind===sel.kind);
 function resizeOpen(o,k,ax='both'){
   if(o.kind!=='window')return {ok:false,msg:o.kind==='door'?'The door has to stay people-sized. You can drag it somewhere else.':`The ${KINDS[o.kind].name} only comes in one size.`};
   return change(s=>{
@@ -1730,11 +1732,173 @@ function hear(t){
   if(up)return bigger(1);if(down)return bigger(-1);
   return {ok:false,msg:HUT?HELP2:HELP};
 }
-$('talk').addEventListener('submit',e=>{
-  e.preventDefault();const t=$('say').value.trim().toLowerCase().replace(/(board|peel|ice|strapping|post) (?:and|&) (batten|stick|water|wool|beam)/g,'$1-$2').replace('peel-and-stick','peel-stick');if(!t)return;
-  const u=t.replace(/\b(st|mt)\.\s/g,'$1 ').replace(/,\s*(vt|nh|me|ma|ct|vermont|new hampshire|maine|massachusetts|connecticut)\b/g,' $1');
+/* ---------- the real Claude ----------
+ When this page is open inside Claude, typed words go to Claude along with the design. Claude answers with a list of changes,
+ and carryOut() makes them with the same rules as the buttons, so nothing lands that wouldn't fit. Anywhere else, hear() does its best. */
+const OPENLIM={window:[1,14,1,12],door:[2,5,6,7.5],vent:[.6,2,.35,1],hooks:[1,6]};
+let ask=null,aiOff='',talked=[],ctl=null;
+const showWho=()=>{$('who').textContent=ask?'You are talking to Claude. It uses your own Claude account.':aiOff||'Connecting to Claude…'};
+const PRACTICE='Practice helper: it only knows set phrases. Open this page in Claude to talk to the real one.';
+const aiReady=(async()=>{try{if(window.claude?.use)ask=await claude.use('sample')}catch{}if(!ask)aiOff=PRACTICE;showWho();return ask})();
+const r2=x=>Math.round(x*100)/100,numIn=(v,a,b)=>v==null||v===''||!Number.isFinite(+v)?null:clamp(+v,a,b),allow=(s,k)=>ONLY.sauna.includes(k)?isSauna(s):ONLY.home.includes(k)?!isSauna(s):true;
+const nm=v=>typeof v==='string'&&v?v.slice(0,30):'(nothing)',cleanName=n=>(typeof n==='string'?n:'').toLowerCase().replace(/[^a-z' -]/g,'').replace(/^(a|an|the|my) /,'').trim().slice(0,22);
+const badNow=s=>bare(s)?[]:[...alarms(s),...checkWall(asmOf(s))].filter(f=>f.bad);
+function putOnWall(s,o,q,far){ // move or size a wall thing the way Claude asked, then find the nearest spot that works
+  const L=OPENLIM[o.kind],K=KINDS[o.kind];if(q.wall!=null){if(!WALLS.includes(q.wall))return `There is no wall called ${nm(q.wall)}.`;if(q.wall!==o.wall){o.wall=q.wall;if(q.u==null)o.u=len(s,o.wall)/2}}
+  if(L){const w=numIn(q.w,L[0],L[1]),h=L[2]?numIn(q.h,L[2],L[3]):null;if(w)o.w=w;if(h)o.h=h}
+  const u=numIn(q.u,0,20),v=numIn(q.v,0,20);if(u!=null)o.u=u;if(v!=null)o.v=v;if(o.kind==='door')o.v=0;
+  if(K.in===1||(K.in===2&&q.inside))o.in=1;else if(q.inside===false)delete o.in;
+  const want={...o},g=settle(s,o);if(!g)return `There's no room for ${an(o.kind)}${K.name} on the ${WALLNAME[o.wall]}.`;
+  if(snap){const n=snapU(s,o);if(fits(s,{...o,u:n}))o.u=n}
+  if(g==='shrunk')far.push(`The ${K.name} on the ${WALLNAME[o.wall]} had to shrink to ${r2(o.w)} by ${r2(o.h)} ft`);else if(Math.abs(want.u-o.u)>1.5||Math.abs(want.v-o.v)>1)far.push(`The ${K.name} on the ${WALLNAME[o.wall]} only fit at u ${r2(o.u)}, v ${r2(o.v)}`);
+}
+function putOnFloor(s,o,q,far){
+  const K=STUFF[o.kind],L=K.lim||{};for(const a of ['w','d','h'])if(L[a]){const v=numIn(q[a],...L[a]);if(v)o[a]=v}
+  const x=numIn(q.x,-32,32),z=numIn(q.z,-32,40),t=numIn(q.turn,0,3);if(x!=null)o.x=x;if(z!=null)o.z=z;if(t!=null)o.rot=Math.round(t);
+  const at={inside:'i',porch:'p',outside:'g'}[q.where];if(at){if(!K.zones.includes(at))return `The ${K.name} can't go ${q.where==='porch'?'on the porch':q.where}.`;if(at==='p'&&!s.porch)return 'There is no porch.';o.at=at;if(x==null&&z==null&&zoneOf(s,o)!==at){o.x=at==='i'?0:s.w*.2;o.z=at==='i'?0:at==='p'?s.d/2+s.porch/2:s.d/2+s.porch+3}}
+  else if(x!=null||z!=null){const now=zoneOf(s,o);if(now)o.at=now}
+  const want={...o};if(!settleStuff(s,o))return `There's no room for ${an(o.kind)}${K.name} there.`;
+  if(Math.hypot(want.x-o.x,want.z-o.z)>2)far.push(`The ${K.name} only fit at x ${r2(o.x)}, z ${r2(o.z)}`);
+}
+const OPS={ // each one returns {ok,msg}. far collects what landed somewhere else than Claude asked
+  new(q){const use=USES[q.use]?q.use:'other',n=copy(BLANK),called=cleanName(q.name);delete n.step;n.use=use;if(called&&called!==USES[use].n)n.called=called;n.site=site(S);
+    const [w,d]=USES[use].sizes[1],M=maxOf(n);n.w=numIn(q.w,6,M)||w;n.d=numIn(q.d,6,M)||d;n.h=numIn(q.h,6.5,10)||(use==='sauna'?7:8);n.porch=numIn(q.porch,0,8)||0;
+    if(q.roof==='shed'){n.roof='shed';n.slope=.3}n.slope=numIn(q.slope,...(n.roof==='gable'?[.4,1.8]:[.15,.6]))||n.slope;if(Object.hasOwn(ROOF,q.roof_color))n.roofC=q.roof_color;if(Object.hasOwn(SIDING,q.siding_color))n.siding=q.siding_color;
+    if(!tidy(n)){tidy(S);return {ok:false,msg:"That building didn't work out."}}fitFound(n);S=n;sel=null;inside=false;return {ok:true,msg:''}},
+  use(q){if(!USES[q.use])return {ok:false,msg:`I don't know the use "${nm(q.use)}".`};return change(s=>{const called=cleanName(q.name);s.use=q.use;if(called&&called!==USES[q.use].n)s.called=called;else delete s.called;delete s.asm;s.open=s.open.filter(o=>allow(s,o.kind));if(s.stuff)s.stuff=s.stuff.filter(o=>allow(s,o.kind));const M=maxOf(s);s.w=Math.min(s.w,M);s.d=Math.min(s.d,M)},'',true)},
+  size:(q,far)=>change(s=>{const M=maxOf(s);for(const [k,a,b,t] of [['w',6,M,'width'],['d',6,M,'depth'],['h',6.5,10,'wall height'],['porch',0,8,'porch']]){const v=numIn(q[k],a,b);if(v==null)continue;s[k]=v;if(v!==+q[k])far.push(`The ${t} only goes from ${a} to ${b} ft, so it is ${v} ft now`)}},'',true),
+  roof:q=>change(s=>{if((q.kind==='gable'||q.kind==='shed')&&s.roof!==q.kind){s.roof=q.kind;s.slope=q.kind==='gable'?1:.3}const v=numIn(q.slope,...(s.roof==='gable'?[.4,1.8]:[.15,.6]));if(v)s.slope=v;if(q.color!=null){if(!Object.hasOwn(ROOF,q.color))return `There is no ${nm(q.color)} roof.`;s.roofC=q.color}},''),
+  paint:q=>Object.hasOwn(SIDING,q.color)?change(s=>{s.siding=q.color},''):{ok:false,msg:`There is no ${nm(q.color)} siding color.`},
+  add(q,far){const k=q.kind;if(!Object.hasOwn(ALL,k))return {ok:false,msg:`I don't have a ${nm(k)} to add.`};if(!allow(S,k))return {ok:false,msg:ONLY.home.includes(k)?`A ${ALL[k].name} would get too hot in a sauna.`:`The ${ALL[k].name} is for saunas.`};
+    let id;const r=change(s=>{let o,e;if(KINDS[k]){const [w,h]=KINDS[k].size[0];o={kind:k,wall:'front',w,h,u:len(s,'front')/2,v:k==='door'?0:k==='window'?3:k==='vent'?1:4.5};e=putOnWall(s,o,q,far)}
+      else{const [w,d,h]=STUFF[k].size,inR=STUFF[k].zones.includes('i');o=sized({kind:k,w,d,h,rot:0,x:inR?0:s.w/2+2,z:0,at:inR?'i':'g'});e=putOnFloor(s,o,q,far)}
+      if(e)return e;o.id=id=s.n++;(KINDS[k]?s.open:s.stuff??=[]).push(o)},'');if(r.ok)sel={kind:k,id};return r},
+  edit(q,far){const o=things(S).find(o=>o.id===+q.id);if(!o)return {ok:false,msg:`There is nothing with id ${+q.id||'?'}.`};const r=change(s=>{const c=things(s).find(c=>c.id===o.id);return (KINDS[o.kind]?putOnWall:putOnFloor)(s,c,q,far)},'');if(r.ok)sel={kind:o.kind,id:o.id};return r},
+  remove(q){const o=things(S).find(o=>o.id===+q.id);if(!o)return {ok:false,msg:`There is nothing with id ${+q.id||'?'}.`};return change(s=>{s.open=s.open.filter(c=>c.id!==o.id);if(s.stuff)s.stuff=s.stuff.filter(c=>c.id!==o.id)},'')},
+  bench:q=>isSauna(S)?change(s=>{const t=numIn(q.tiers,1,2);if(t&&Math.round(t)!==s.tiers){s.tiers=Math.round(t);if(s.bench)delete s.bench.h}const B=benchOf(s);for(const [k,a,b] of [['w',3,B.max],['d',1,B.deep],['h',1.2,s.h-3.4]]){const v=numIn(q[k],a,b);if(v)s.bench={...s.bench,[k]:v}}},''):{ok:false,msg:'The big benches are only in a sauna. Add a seat instead.'},
+  stove:q=>!isSauna(S)?{ok:false,msg:'Stoves only work in the sauna for now.'}:q.kind==='wood'||q.kind==='electric'?change(s=>{s.stove=q.kind},''):{ok:false,msg:'The stove can be wood or electric.'},
+  layer(q){const t=q.layer,k=q.product;if(!Object.hasOwn(P,t))return {ok:false,msg:`There is no wall layer called ${nm(t)}.`};if(k!=null&&!Object.hasOwn(P[t].list,k))return {ok:false,msg:`${nm(k)} is not a ${P[t].name.toLowerCase()} product.`};if(k==null&&FIXED[t])return {ok:false,msg:FIXED[t]};
+    return change(s=>{const a=copy(asmOf(s)),i=a.findIndex(l=>l[0]===t);if(k==null){if(i>=0)a.splice(i,1)}else if(i<0)a.splice(slotFor(a,t),0,[t,k]);else{const was=a[i][1];a[i][1]=k;follow(a,t,was)}s.asm=a},'')},
+  spacing:q=>+q.inches===16||+q.inches===24?change(s=>{s.oc=+q.inches},''):{ok:false,msg:'Boards go 16 or 24 inches apart.'},
+  foundation(q){if(q.type!=null&&!Object.hasOwn(FD,q.type))return {ok:false,msg:`I don't know the foundation "${nm(q.type)}".`};return change(s=>{const type=q.type||foundOf(s).type,z=numIn(q.size,0,FD[type].sizes.length-1),m=numIn(q.more,0,6);s.found={type};if(z==null&&m==null)fitFound(s);else{s.found.more=FD[type].more?Math.round(m||0):0;if(z!=null)s.found.size=Math.round(z)}},'')},
+  site(q){const o={};if(q.town){const k=townKey(String(q.town).slice(0,60)),l=findTowns(k,9),t=l[0];if(!t||!k.startsWith(t.key))return {ok:false,msg:`I don't have ${nm(q.town)} on my town list.`};if(l.filter(x=>x.key===t.key).length>1)return {ok:false,msg:`There is more than one ${t.n}. Ask which state.`};Object.assign(o,siteFor(t))}
+    const s=numIn(q.snow,20,150),f=numIn(q.frost,1,8);if(s)o.snow=s;if(f)o.frost=f;if(Object.hasOwn(SOIL,q.soil))o.soil=q.soil;return putSite(o,'')},
+  fix(){let n=0;for(let i=0;i<8;i++){const f=badNow(S).find(f=>f.fix);if(!f)break;const w=checkWall(asmOf(S)).some(c=>c.title===f.title);const r=w?change(s=>{const a=copy(asmOf(s));f.fix(a);s.asm=a},''):change(f.fix,'',true);if(!r.ok)return r;n++}return {ok:true,msg:n?'':'Nothing needed fixing.'}},
+  undo(q){const n=Math.round(numIn(q.steps,1,20)||1);if(past.length<n)return {ok:false,msg:"That's as far back as I can go."};S=copy(past[past.length-n]);sel=null;return {ok:true,msg:''}}
+};
+const VIEWS={
+  outside(q){if(peeled)setPeeled(false);if(cut)setCut(null);if(iso)setIso(null);if(inside)setInside(false);if(WALLS.includes(q.wall))look(q.wall)},inside:()=>{if(!inside)setInside(true)},night:()=>setNight(true),day:()=>setNight(false),
+  wall_layers:showLayers,roof_layers:()=>closeUp('roof'),floor_layers:()=>closeUp('floor'),frame:()=>openView('frame'),foundation:()=>openView('found'),slice:()=>setCut('x'),floor_plan:()=>setCut('y'),
+  cut_list:()=>openSheet('cuts'),shopping_list:()=>openSheet('shop'),rafter_drawing:()=>openSheet('rafter'),wall_drawings:()=>openSheet('walls')};
+// Make Claude's changes. All of them together are one Undo. prev joins a second try onto the first.
+function carryOut(ops,prev){
+  const start=prev||{base:copy(S),past:past.slice(),future,fresh:false},fails=[],far=[],had=badNow(start.base).map(f=>f.title),views=[];if(adding)stopAdd();sel=sel?.id&&!cur()?null:sel;
+  for(const q of ops.slice(0,40)){
+    if(!q||typeof q!=='object')continue;if(q.op==='view'){views.push(q);continue}
+    if(!Object.hasOwn(OPS,q.op)){fails.push(`${nm(q.op)}: that is not something I can do.`);continue}
+    if(bare(S)&&!['new','site','undo'].includes(q.op)){fails.push(`${q.op}: there is no building yet, so "new" has to come first.`);continue}
+    if(bare(S)&&q.op==='site')continue; // the new building needs to exist first; see below
+    let r;const was=copy(S),wasPast=past.slice();try{r=OPS[q.op](q,far)}catch(e){console.error(e);S=was;past=wasPast;useT(S);r={ok:false,msg:"That didn't work."}}
+    if(q.op==='new'&&r.ok)start.fresh=true;
+    if(!r.ok&&!/^It's already as far/.test(r.msg))fails.push(`${q.op}${q.kind?' '+String(q.kind).slice(0,20):q.id!=null?' '+String(q.id).slice(0,10):''}: ${r.msg}`);
+  }
+  if(!bare(S)){for(const q of ops.slice(0,40))if(q?.op==='site'&&bare(start.base)){const r=OPS.site(q);if(!r.ok&&r.msg)fails.push('site: '+r.msg)}if(start.fresh){fitFound(S);tidy(S)}}
+  const changed=JSON.stringify(S)!==JSON.stringify(start.base);past=changed?[...start.past,start.base]:start.past;future=changed?[]:start.future;
+  if(start.fresh||(sel?.id&&!cur()))sel=null;
+  if(bare(S))useT(S);else{const o=cur();if(o&&(o.in||o.at==='i')){if(!inside&&!peeled&&!cut)setInside(true)}else if(o?.wall&&!o.in&&!peeled&&!cut&&!start.fresh)look(o.wall)}
+  if(start.fresh&&!prev){if(peeled)setPeeled(false);if(cut)setCut(null);if(iso)setIso(null);if(inside)setInside(false);refresh();frame()}else refresh();
+  if(!bare(S))for(const q of views){const v=Object.hasOwn(VIEWS,q.show)?VIEWS[q.show]:null;if(v)v(q);else fails.push(`view: I can't show ${nm(q.show)}.`)}
+  if(changed&&!peeled&&!iso&&!cut&&!bare(S))backUp();
+  const bad=badNow(S).filter(f=>start.fresh||!had.includes(f.title)).map(f=>`${f.title}. ${f.text}`),doorless=!bare(S)&&!S.open.some(o=>o.kind==='door');
+  return {start,after:JSON.stringify(S),fails,far,bad,doorless,changed};
+}
+function tellDesign(){ // the design, small enough to read
+  const st=site(S),base={use:useOf(S),name:nameOf(S),site:{town:st.place||null,snow:st.snow,frost:st.frost,soil:st.soil}};if(bare(S))return {no_building_yet:true,...base,...(S.drawn?{w:S.w,d:S.d}:{})};
+  const D=derived(S),F=foundOf(S),B=benchOf(S),pk=S.slope*(S.roof==='gable'?S.w/2:S.d);
+  return {...base,w:S.w,d:S.d,h:S.h,porch:S.porch,roof:{kind:S.roof,slope:S.slope,color:S.roofC,highest_point:r2(S.h+pk)},siding_color:S.siding,
+    on_walls:S.open.map(o=>({id:o.id,kind:o.kind,wall:o.wall,u:r2(o.u),v:r2(o.v),w:r2(o.w),h:r2(o.h),...(o.in?{inside:true}:{})})),
+    on_floor:(S.stuff||[]).map(o=>({id:o.id,kind:o.kind,x:r2(o.x),z:r2(o.z),turn:o.rot,w:r2(o.w),d:r2(o.d),h:r2(o.h),where:{i:'inside',p:'porch',g:'outside'}[o.at]})),
+    ...(isSauna(S)?{bench:{tiers:S.tiers,w:r2(B.w),d:r2(B.d),h:r2(B.h)},stove:{kind:S.stove,size:D.stove,...(q=>({x:r2(q.sx),z:r2(q.sz)}))(stoveAt(S,D.stove))},seats:D.seats}:{window_area_percent_of_floor:Math.round(D.day*100)}),
+    wall_layers_inside_to_outside:asmOf(S).map(l=>l.join(':')),wall_R:Math.round(rOf(asmOf(S))),board_spacing_in:S.oc||16,foundation:{type:F.type,size:F.size,more:F.more},
+    cost:D.cost,budget:budget(),scores:{stands_up:Math.round(D.strong),comfort:Math.round(D.comfy)},warnings:[...alarms(S),...checkWall(asmOf(S))].map(f=>(f.bad?'MUST FIX: ':'note: ')+f.title+'. '+f.text),
+    person_has_selected:sel?(cur()?{id:sel.id,kind:sel.kind}:{kind:sel.kind,...(sel.wall?{wall:sel.wall}:{})}):null,looking:peeled?`${peeled} pulled apart`:cut?'sliced open':inside?'inside':'outside'};
+}
+const RULES=()=>`You are the designer inside a playful 3D building app. A person with no building experience, maybe ten years old, types what they want. You change their design by returning JSON. Think like a thoughtful architect: proportions, daylight, views, where people walk and sit, a cold snowy climate, and cost.
+
+Reply with ONLY one JSON object: {"say":"...","do":[...]}. Write "say" first.
+"say": 1 to 3 short, warm sentences in plain words. Say what you did and the main reason. No coordinates, no ids, no jargon, no markdown. If they asked a question, answer it and leave "do" empty. If a request is vague but you can make a good choice, make it. Only ask a question when you truly can't guess. If the app can't do something, say so plainly and do the nearest thing it can. Never pretend something was done. Numbers here are rough and for learning: never say a design is safe, approved or meets code.
+"do": the changes, in order. Send only what should change. Leave everything else alone.
+
+MEASURING. Feet unless noted. The front wall faces the person, and the porch is on the front. w is left to right, d is front to back, h is wall height. There is no compass, so ask which side is south only if it matters.
+Things on a wall: u is the distance from that wall's LEFT end, seen from OUTSIDE, to the middle of the thing. v is the height of its bottom above the floor. On the right wall, u=0 is at the front corner. On the left wall, u=0 is at the back corner. On the back wall, u=0 is at the right-hand end as seen from the front.
+Things on the floor: x and z are the middle of the thing, with 0,0 at the middle of the building. +x is right, +z is toward the front. turn: 0 faces front, 1 right, 2 back, 3 left. So a shelf against the back wall has turn 0. Walls are roughly 0.6 to 1 ft thick, and that comes out of the inside.
+Openings need 0.3 ft between them and about 1 ft of wall at each corner. Their tops must stay 0.4 ft under the wall top, and a wide opening needs about 1 ft above it for a beam. On a gable roof the front and back walls rise to the peak. On a shed roof the front is the high side. Keep about 2.5 ft clear in front of doors.
+
+CHANGES
+{"op":"new","use":"cabin|studio|shed|sauna|other","name":"reading cabin","w":12,"d":16,"h":8,"porch":0,"roof":"gable|shed","slope":1,"roof_color":"black","siding_color":"cedar"} starts an empty building with a floor, walls, roof and foundation. Use it when there is no building yet, or when they ask for a different design from scratch. It has no doors or windows, so always add at least one door, some windows and fitting furniture after it.
+{"op":"use","use":"studio","name":"art studio"} turns the current building into another kind.
+{"op":"size","w":12,"d":16,"h":8,"porch":4} any of these. w and d 6 to 20 (16 for a sauna), h 6.5 to 10, porch 0 to 8 (0 removes it).
+{"op":"roof","kind":"gable|shed","slope":1,"color":"black"} slope is feet up per foot across: gable 0.4 to 1.8, shed 0.15 to 0.6. Colors: ${Object.keys(ROOF).join(', ')}.
+{"op":"paint","color":"red"} the outside walls: ${Object.keys(SIDING).join(', ')}.
+{"op":"add","kind":"window","wall":"front|right|back|left","u":4,"v":3,"w":3,"h":3} for wall things: window (w 1 to 14, h 1 to 12), door (w 2 to 5, h 6 to 7.5), light, vent, hooks, and in a sauna thermo (thermometer) and timer. Add "inside":true to put a light or hooks indoors.
+{"op":"add","kind":"table","where":"inside|porch|outside","x":0,"z":2,"turn":0,"w":4,"d":2.5,"h":2.5} for floor things: ${Object.entries(STUFF).map(([k,q])=>`${k}${ONLY.sauna.includes(k)?' (sauna only)':ONLY.home.includes(k)?' (not in a sauna)':''} ${q.size.join('x')}${q.lim?' '+Object.entries(q.lim).map(([a,l])=>`${a} ${l[0]}-${l[1]}`).join(' '):' fixed'}`).join('; ')}. Sizes are w x d x h. A seat is a bench. Only a table, seat, steps, cabinet, chair, bucket or rack can go on a porch, and a rack is never inside.
+{"op":"edit","id":3, ...any of wall,u,v,w,h,inside or x,z,turn,w,d,h,where} moves or resizes something that is there.
+{"op":"remove","id":3}
+{"op":"bench","tiers":2,"w":7,"d":2,"h":3} the built-in sauna benches along the back wall. {"op":"stove","kind":"wood|electric"} sauna only.
+{"op":"layer","layer":"siding","product":"lap"} picks a product for a wall layer, adds the layer if it is missing, or removes it with "product":null. Layers and products: ${Object.entries(P).map(([k,g])=>`${k} (${g.name.toLowerCase()}): ${Object.entries(g.list).map(([i,q])=>`${i}=${q.n}`).join(', ')}`).join(' | ')}.
+{"op":"spacing","inches":16} or 24, for studs and rafters.
+{"op":"foundation","type":"${Object.keys(FD).join('|')}"} ${Object.entries(FD).map(([k,q])=>`${k}=${q.n}`).join(', ')}. The app picks a size that is strong enough, unless you give "size" (0 is smallest) and "more" (extra supports in each row).
+{"op":"site","town":"Stowe VT"} knows towns in VT, NH, ME, MA and CT. Or give "snow" (lb per sq ft), "frost" (ft) or "soil" (${Object.keys(SOIL).join(', ')}).
+{"op":"fix"} uses the app's own repairs for MUST FIX warnings.
+{"op":"undo","steps":1} goes back to an earlier version.
+{"op":"view","show":"${Object.keys(VIEWS).join('|')}"} only when they ask to see something. "outside" can take a "wall".
+
+The app works out rafters, beams, piers, the cut list and cost by itself. It can NOT do: rooms or inside walls, a second floor or loft, L shapes or round shapes, skylights or dormers, sizes past the limits, plumbing, electricity, kitchens or bathrooms, a stove outside a sauna, trees or landscaping, custom colors.`;
+function askText(t,r){
+  const p=[RULES()];if(talked.length)p.push('EARLIER IN THIS CHAT\n'+talked.map(([a,b])=>`Person: ${a}\nYou: ${b}`).join('\n'));
+  p.push('THE DESIGN NOW\n'+JSON.stringify(tellDesign()),'THE PERSON SAYS\n'+t);
+  if(r)p.push(`YOUR FIRST TRY is already in the design above. You sent:\n${r.sent.slice(0,6000)}\nWhat went wrong:\n${[...r.fails,...r.far,...r.bad.map(b=>'MUST FIX: '+b),...(r.doorless?['There is no door, so nobody can get in.']:[])].map(x=>'- '+x).join('\n')}\nSend only the extra changes that put this right. Don't repeat changes that worked. Things that landed in a slightly different spot are fine if they still make sense. "say" replaces your first message, so it should cover the whole request, and say plainly if part of it couldn't be done.`);
+  return p.join('\n\n');
+}
+const TROUBLE={rate_limited:'Claude needs a break. You may have hit a usage limit, so try again in a little while.',session_expired:'You have been signed out of Claude. Sign in again, then try once more.',refused:"Claude can't help with that one. Try asking for something else.",invalid_json:"Claude's answer came out scrambled. Try again, or say it another way.",empty_completion:"Claude didn't answer. Try saying it another way."};
+const busy=on=>{$('go').hidden=$('go').disabled=on;$('stop').hidden=!on;$('reply').classList.toggle('wait',on)};
+const stopAsk=()=>{const c=ctl;ctl=null;c?.abort();busy(false)};
+const tell=t=>{const e=$('reply');e.textContent=t;e.classList.remove('flash')};
+const streamed=t=>{const m=t.match(/"say"\s*:\s*"((?:[^"\\]|\\.)*)/);try{return m?JSON.parse(`"${m[1]}"`):''}catch{return ''}};
+async function askClaude(t){
+  const c=ctl=new AbortController();let r=null,said='';busy(true);tell('Thinking…');
+  try{
+    for(let round=0;round<2;round++){
+      const out=await ask.json(askText(t,r),{signal:c.signal,cache:false,onText:({text})=>{const q=!r&&ctl===c&&streamed(text);if(q)tell(q)}});if(ctl!==c)return;
+      const ops=Array.isArray(out?.do)?out.do:[];said=String(out?.say||'').slice(0,900);
+      r=carryOut(ops,r&&JSON.stringify(S)===r.after?r.start:null);r.sent=JSON.stringify({say:said,do:ops});if(!r.fails.length&&!r.bad.length&&!r.doorless&&!r.far.some(x=>/shrink|only goes/.test(x)))break;
+      if(!round)tell(`${said} Just fixing a snag…`);
+    }
+  }catch(e){
+    if(ctl!==c)return;if(!r){
+      ctl=null;busy(false);if(e?.code==='cancelled')return reply('Okay, I stopped.');$('say').value=t;
+      if(/^(not_granted|sampling_disabled|not_declared|capability_disabled|capability_removed)$/.test(e?.code)){ask=null;aiOff='Claude is not allowed here, so this is the practice helper. Reload the page to change that.';showWho();return reply("I can't reach Claude without your OK. Press Do it again to use the practice helper, or reload the page to choose again.")}
+      console.error(e);return reply(TROUBLE[e?.code]||'I lost touch with Claude. Try again.');
+    }
+  }
+  ctl=null;busy(false);let more='';if(r.doorless){const q=autoOpen();if(q.ok){past=[...r.start.past,r.start.base];more=' I added a door so you can get in.';refresh()}}
+  if(!r.start.fresh&&r.changed)more+=notes(r.start.base,S);if(r.fails.length){const f=[...new Set(r.fails.map(f=>f.replace(/^[^:]*: /,'')))].filter(f=>!/ id |something I can do|\(nothing\)| product\./.test(f)).slice(0,3);more+=f.length?` Not everything worked. ${f.join(' ')}`:" One part of that didn't work."}
+  tell((said||(r.changed?'Done.':"I didn't change anything."))+more);$('reply').classList.add('flash');talked=[...talked,[t.slice(0,600),said]].slice(-6);
+}
+$('stop').onclick=()=>{if(ctl){stopAsk();reply('Okay, I stopped.');refresh()}};
+const typed=t=>{ // the practice helper: set phrases only
+  const l=t.toLowerCase().replace(/(board|peel|ice|strapping|post) (?:and|&) (batten|stick|water|wool|beam)/g,'$1-$2').replace('peel-and-stick','peel-stick');
+  const u=l.replace(/\b(st|mt)\.\s/g,'$1 ').replace(/,\s*(vt|nh|me|ma|ct|vermont|new hampshire|maine|massachusetts|connecticut)\b/g,' $1');
   const parts=u.split(/\s*(?:,|;|\.\s|\band then\b|\band\b|\bthen\b)\s*/).filter(Boolean),out=parts.map(hear).map(r=>r.msg);
-  reply([...new Set(out)].join(' '));$('say').value='';refresh();if(!peeled&&!iso&&!bare(S))backUp();
+  reply([...new Set(out)].join(' '));refresh();if(!peeled&&!iso&&!bare(S))backUp();
+};
+$('talk').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('say').value.trim();if(!t||ctl)return;const l=t.toLowerCase().replace(/[.!]+$/,'');
+  if(/^(undo|redo)( (that|it|this))?$/.test(l)){$('say').value='';return $(l.slice(0,4)).click()}
+  if(!ask&&!aiOff){tell('Connecting to Claude…');$('go').disabled=true;await aiReady;$('go').disabled=false}
+  $('say').value='';if(!ask)return typed(t);
+  if(S.step&&l.split(/\s+/).length<5&&!/[?]/.test(l)){const q=stepTalk(l);if(q?.ok)return act(q)} // short answers to a step, like "12 by 16", don't need Claude
+  askClaude(t);
 });
 
 /* ---------- starting from scratch, one step at a time ---------- */
@@ -1914,8 +2078,8 @@ function setNight(v){night=v;$('night').setAttribute('aria-pressed',v);light();b
 $('unpeel').onclick=()=>{setPeeled(false);reply('Back to your sauna.')};$('gap').oninput=buildSample;
 $('inside').onclick=()=>setInside(!inside);$('night').onclick=()=>setNight(!night);
 for(const i of [0,1,2])$('g'+i).onclick=()=>{why=why===i?-1:i;gauges()};
-$('back').onclick=()=>{$('app').hidden=true;$('start').hidden=false;home={...site(S)};drawHome();resume()};
-function open(s,hist){if(peeled)setPeeled(false);bones=false;$('bones').setAttribute('aria-pressed',false);cut=iso=null;controls.minDistance=14;$('isobar').hidden=true;stopAdd();$('cutbar').hidden=true;$('tools').hidden=false;S=copy(s);if(!bare(S))tidy(S);past=hist?.past||[];future=hist?.future||[];sel=null;inside=false;$('inside').setAttribute('aria-pressed',false);$('start').hidden=true;$('app').hidden=false;size();shownStep=S.step;S.step==='use'||S.step==='shape'?plan():frame(bare(S)?{...S,h:8,slope:.6}:S);select(null)}
+$('back').onclick=()=>{stopAsk();$('app').hidden=true;$('start').hidden=false;home={...site(S)};drawHome();resume()};
+function open(s,hist){stopAsk();talked=[];if(peeled)setPeeled(false);bones=false;$('bones').setAttribute('aria-pressed',false);cut=iso=null;controls.minDistance=14;$('isobar').hidden=true;stopAdd();$('cutbar').hidden=true;$('tools').hidden=false;S=copy(s);if(!bare(S))tidy(S);past=hist?.past||[];future=hist?.future||[];sel=null;inside=false;$('inside').setAttribute('aria-pressed',false);$('start').hidden=true;$('app').hidden=false;size();shownStep=S.step;S.step==='use'||S.step==='shape'?plan():frame(bare(S)?{...S,h:8,slope:.6}:S);select(null)}
 function saved(){try{const s=JSON.parse(localStorage.getItem(SAVE));return s?.open&&s.w?s:null}catch{return null}}
 function resume(){const s=saved();$('resume').hidden=!s;$('resume').onclick=()=>open(s,{past:past.slice(),future:future.slice()})}
 
