@@ -29,20 +29,31 @@ button:disabled{opacity:.4;cursor:default}
 #cards b{font-size:22px;font-weight:600;padding:12px 16px 0}
 #cards span{font:600 16px/1.4 Nunito,system-ui,sans-serif;padding:2px 16px 16px}
 #resume{align-self:start;background:var(--ember);color:#fff}
-#top{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#top{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:3}
 #top>*{pointer-events:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 #top .row button,#tools button{background:#fff}
 #tools button[aria-pressed=true]{background:var(--pine)}
-#gauges{background:#fff;border-radius:16px;padding:6px;width:290px}
-#gauges button{display:grid;grid-template-columns:auto auto;justify-content:space-between;width:100%;background:none;padding:6px 10px;row-gap:5px;border-radius:10px;text-align:left}
-#gauges button:hover{background:var(--soft)}
-#gauges span:nth-child(2){font:700 15px/1.5 Nunito,system-ui,sans-serif}
-#gauges i{grid-column:1/-1;height:9px;border-radius:9px;background:var(--soft);overflow:hidden}
-#gauges i::before{content:"";display:block;height:100%;width:var(--v);background:var(--pine2);border-radius:9px;transition:width .3s}
-#gauges .bad i::before{background:var(--ember)}
-#gauges small,#why small{display:block;font-size:13px;padding:0 10px 5px;color:#48615b}
-#why{padding:8px 10px;border-top:2px solid var(--soft);font-size:15px}
+#gauges{background:#fff;border-radius:16px;width:min(430px,100%);display:flex;flex-direction:column;max-height:calc(100dvh - 24px);overflow:hidden}
+#gauges.tiny{width:auto}#gauges.tiny #strip,#gauges.tiny #drop{display:none}
+#strip{display:grid;grid-template-columns:1.15fr .85fr 1fr auto;padding:4px;gap:2px}
+#strip button{background:none;padding:5px 9px;border-radius:11px;text-align:left;min-height:46px;min-width:0;display:grid;align-content:center;gap:1px}
+#strip button:hover{background:var(--soft)}#strip button[aria-expanded=true]{background:var(--soft)}
+#strip b{font:600 14px/1.25 Fredoka,system-ui,sans-serif}#strip span{font:700 14px/1.3 Nunito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#strip i{height:5px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:3px}#strip button[aria-expanded=true] i{background:#fff}
+#strip i::before{content:"";display:block;height:100%;width:var(--v);background:var(--pine2);border-radius:9px;transition:width .3s}
+#strip .care i::before{background:#d99a2b}#strip .bad i::before{background:var(--ember)}#strip .bad span{color:#b52f0d}#strip #gmin{padding:0 8px;place-items:center}
+#gmini{background:none;padding:8px 14px;font:600 15px/1.3 Fredoka,system-ui,sans-serif;display:flex;align-items:center;gap:8px}#gmini[hidden]{display:none}#gmini::before{content:"";width:11px;height:11px;border-radius:50%;background:#2f8f6b;flex:none}#gmini.care::before{background:#d99a2b}#gmini.bad::before{background:var(--ember)}#gmini.bad{color:#b52f0d}
+#drop{overflow:auto;border-top:2px solid var(--soft);padding:12px 14px 14px;display:grid;gap:12px;font-size:15px;line-height:1.4;max-height:min(620px,calc(100dvh - 330px))}#drop[hidden]{display:none}
+#drop p{margin:2px 0 0}#drop h2{font-size:17px;font-weight:600;margin:0}#drop small{font-size:13px;color:#48615b}#drop a{color:#1f5f96}
+#drop button{padding:7px 12px;font-size:15px}#drop button[aria-pressed=true]{background:var(--pine);color:#fff}#drop .warn button{background:#fff}#drop .prod{display:grid;text-align:left;width:100%}
+.fld{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-top:2px solid var(--soft);padding-top:10px}.fld label,.fld>b{font:600 16px/1.3 Fredoka,system-ui,sans-serif}.fld p{grid-column:1/-1;color:#33504a}
+.fld .in{display:flex;align-items:center;gap:6px;font-weight:700}#drop input,#drop select{flex:none;font:700 15px Nunito,system-ui,sans-serif;width:74px;min-height:38px;padding:4px 8px;border:2px solid #9db3ad;border-radius:10px;color:var(--ink);background:#fff;box-sizing:border-box}#drop select{width:auto;max-width:190px}
+.key{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700}.key span{display:flex;align-items:center;gap:5px}.key i{width:13px;height:13px;border-radius:4px;background:var(--c)}
+#drop .load{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;padding:6px 8px}#drop .load:hover{background:var(--soft)}#drop .load[aria-pressed=true]{background:var(--soft);color:var(--ink);outline:2px solid var(--pine2)}.load b{font-weight:600}.load em{font:800 15px Nunito,system-ui,sans-serif}.load i{grid-column:1/-1;height:7px;border-radius:9px;background:var(--soft);overflow:hidden}.load[aria-pressed=true] i,.load:hover i{background:#fff}.load i::before{content:"";display:block;height:100%;width:var(--v);background:var(--c)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800}
+#drop details{border-top:2px solid var(--soft);padding-top:8px}#drop summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font:600 16px/1.6 Fredoka,system-ui,sans-serif;list-style:none;padding:3px 0}#drop summary::-webkit-details-marker{display:none}#drop summary::before{content:"";width:8px;height:8px;border:solid var(--ink);border-width:0 2.4px 2.4px 0;transform:rotate(-45deg);align-self:center;margin:0 6px 0 2px;flex:none}#drop details[open]>summary::before{transform:rotate(45deg)}#drop summary span{margin-right:auto}
+.cost{border-top:1px solid var(--soft);padding:8px 0;display:grid;gap:5px}.cost .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}.cost .in{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}.cost .in button{padding:4px 9px!important;min-height:38px;font-size:14px!important}
 #dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));display:grid;gap:8px}
 #tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #panel{background:#fff;border-radius:20px;padding:12px;display:grid;gap:10px}
@@ -83,12 +94,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .draw svg{width:100%;height:auto;max-height:62vh;display:block}.draw h2{font-size:18px;margin:0}.walls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:20px}.walls>p{grid-column:1/-1}.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
 svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;stroke:#14302a;stroke-width:1.2}svg .head{fill:#eeb07c;stroke:#14302a;stroke-width:1.2}svg .tim{fill:#d3a477;stroke:#14302a;stroke-width:1.2}svg .dim{stroke:#b52f0d;stroke-width:1.2}svg .dot{fill:#b52f0d}svg text{font:700 13px Nunito,system-ui,sans-serif;fill:#14302a}svg .mk{font-size:11px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3px}
 @media print{body{overflow:visible}html,body{height:auto}body>*:not(#sheet){display:none!important}#sheet{position:static}#sheet .bar{display:none}#sheetbody{overflow:visible}.walls section,tr{break-inside:avoid}}
-#where{align-self:start;background:#fff;color:var(--ink)}#spot span:nth-child(2){font-size:14px}
+#where{align-self:start;background:#fff;color:var(--ink)}
 #place{border:0;border-radius:20px;padding:16px;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}#place::backdrop{background:#0c2620b0}#place .ahead b{font:600 22px Fredoka,system-ui,sans-serif}#placebody{display:grid;gap:12px;margin-top:12px}#place p{margin:4px 0 0}#place h2{font-size:18px;font-weight:600;margin:0}#place a,#asm a{color:#1f5f96}#place input{width:100%;box-sizing:border-box}#place .row input{flex:1;width:auto;min-width:0}#place button[aria-pressed=true]{background:var(--pine);color:#fff}
 .towns{display:grid;gap:6px}.towns:empty{display:none}.towns button{display:flex;justify-content:space-between;gap:10px;text-align:left}.towns b{font-weight:600}.towns small{font:600 14px/1.6 Nunito,system-ui,sans-serif}
 #asm .prod{display:grid;text-align:left;width:100%;padding:8px 12px}#asm .prod[aria-pressed=true]{background:var(--pine);color:#fff}#asm .prod[aria-pressed=true] small{color:#cfe0db}#asm .del{color:#b52f0d}#quick button.on{background:var(--pine);color:#fff}
 .flash{animation:flash .9s}@keyframes flash{from{background:#ffd2c2}}#reply{border-radius:8px}
 #fail{position:fixed;inset:auto 16px 16px;background:#fff;padding:16px;border-radius:12px}
+#app.loads #alert{display:none}
+@media(min-width:1000px){#app.drop{--side:454px}#app.drop #dock{left:calc((100% - var(--side))/2);width:min(760px,calc(100% - var(--side) - 24px))}#app.drop #drop{max-height:calc(100dvh - 96px)}}
 @media(max-width:1100px) and (min-width:701px){#asm{width:270px}#app.wall{--side:294px}}
 @media(max-width:1000px) and (min-width:701px){#cards{grid-template-columns:1fr 1fr}#start{justify-content:flex-start}}
 @media(max-width:700px){
@@ -97,9 +110,8 @@ svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;s
  #asm{inset:8px 8px auto;width:auto;max-height:34vh}#app.wall #reply{max-height:2.9em;overflow:auto}
  #cards{grid-template-columns:1fr}#cards button{display:grid;grid-template-columns:42% 1fr;align-content:start}
  #cards img{grid-row:1/3;height:100%}#start{justify-content:flex-start}
- #top{flex-direction:column;inset:8px 8px auto}#gauges{width:100%;display:flex;flex-wrap:wrap;padding:4px}
- #gauges button{flex:1;padding:4px 6px;display:block;font-size:14px}#gauges span{display:block}#gauges span:nth-child(2){font-size:13px;line-height:1.3}
- #gauges i{display:block;margin-top:4px}#gauges small,#why{width:100%;padding-inline:6px}
+ #top{flex-direction:column;inset:8px 8px auto}#gauges{width:100%}#gauges.tiny{width:auto}#strip button{padding:4px 7px}#strip span{font-size:13px}
+ #drop{max-height:34dvh}#app.drop #alert,#app.drop #tools,#app.drop #quick,#app.drop #who{display:none}#app.drop #reply{max-height:2.9em;overflow:auto}
  #dock{bottom:8px;width:calc(100% - 16px)}#quick{flex-wrap:nowrap;overflow-x:auto;padding:3px}#quick button{flex:none}#tools button{padding:8px 11px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -119,12 +131,14 @@ svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;s
   <div id="top">
     <div class="row"><button id="back">All designs</button><button id="undo">Undo</button><button id="redo">Redo</button></div>
     <div id="gauges">
-      <button id="g0"><span>Stands up</span><span></span><i></i></button>
-      <button id="g1"><span>Budget</span><span></span><i></i></button>
-      <button id="g2"><span>Comfort</span><span></span><i></i></button>
-      <div id="why" hidden></div>
-      <button id="spot"><span></span><span></span></button>
-      <small>Rough numbers, for learning only</small>
+      <div id="strip">
+        <button id="gsite" data-pane="site"><b>Site</b><span></span></button>
+        <button id="gload" data-pane="load"><b>Strength</b><span></span><i></i></button>
+        <button id="gcost" data-pane="cost"><b>Cost</b><span></span><i></i></button>
+        <button id="gmin" aria-label="Make this bar small"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 11.5 9 6.5l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button id="gmini" hidden aria-label="Show the full bar"></button>
+      <div id="drop" hidden></div>
     </div>
   </div>
   <div id="tags" hidden></div>
@@ -208,7 +222,7 @@ let STUD=16/12,FLOOR=1.75,FT=.64; // board spacing, floor height above the groun
 let snap=true,adding=null,cut=null,iso=null,growers=[];
 // feet to a tape-measure reading, to the nearest quarter inch
 function fmt(ft){const q=Math.round(ft*48),f=Math.floor(q/48),i=(q%48)/4,w=Math.floor(i),x=['','¼','½','¾'][Math.round((i-w)*4)],t=(w||(!x&&!f)?w:'')+x;return (f?f+' ft':'')+(f&&t?' ':'')+(t?t+' in':'')}
-let S=copy(STARTERS[0]), bones=false, sel=null, past=[], future=[], inside=false, night=false, why=-1;
+let S=copy(STARTERS[0]), bones=false, sel=null, past=[], future=[], inside=false, night=false, pane=null, tiny=false, focusK=null, loadOn=false;
 let IN=190,HUT=false; // how hot it gets inside, and whether this is something other than a sauna. Set by useT
 // The words were written for saunas first. Anything else swaps in its own.
 const SWAPS=[[' and two benches',''],[/lower walls, a smaller window/,'lower walls and a smaller window'],[/Towel hooks/g,'Hooks'],[/towel hooks/g,'hooks'],
@@ -440,7 +454,7 @@ function benchOf(s){ // bench sizes, kept inside the room
 }
 /* ---------- the frame, board by board, and what the ground has to hold ----------
  Simple beam math for ordinary No. 2 spruce (NDS Supplement 2018, Table 4A) and 1.9E LVL. For learning, not for a permit. */
-const SITE={snow:70,frost:5,soil:'unsure',trees:'unsure'},site=s=>({...SITE,...s.site});
+const SITE={snow:70,frost:5,soil:'unsure',trees:'unsure',wind:115},site=s=>({...SITE,...s.site});
 const SOIL={unsure:{n:'Not sure',w:'ground',q:1500,p:"Fine. I'll plan for clay, the weakest ordinary soil."},gravel:{n:'Gravel',w:'gravel',q:3000},sand:{n:'Sand',w:'sand',q:2000},clay:{n:'Clay or silt',w:'clay',q:1500},soft:{n:'Soft or filled',w:'soft ground',q:1000}};
 // Wind blows snow off a roof in the open. In the woods it stays. ce is the exposure factor in ASCE 7-16, Table 7.3-1.
 const TREES={unsure:{n:'Not sure',ce:1.2,p:"Fine. I'll plan for the woods, where the most snow stays on the roof."},open:{n:'Open field',ce:.9,p:'Wind will blow some of the snow off the roof.'},some:{n:'Some trees',ce:1,p:'Wind will reach the roof some of the time.'},woods:{n:'Deep in the woods',ce:1.2,p:'Trees block the wind, so the snow stays on the roof.'}};
@@ -450,6 +464,14 @@ function snowOn(s){
   const least=!place||/VT$/.test(place)?40:Math.min(snow,40); // Vermont's 2025 code, IBC 1608.2.1: at least 40 on the roof
   const all=Math.max(.7*(TREES[trees]||TREES.unsure).ce*1.2*snow,least)*cs; // 0.7 Ce Ct pg. 1.2 is for a building that sits cold
   return {all,side:s.roof==='gable'&&s.slope<=7/12+1e-6?Math.max(all,snow):all}; // small pointy roofs: all the ground snow on one side
+}
+// Wind push in lb per square foot, everyday (0.6) level, for low buildings. In the woods the trees slow it down. ASCE 7 style: 0.00256 Kz Kd V2
+function windOn(s){const {wind,trees}=site(s),q=.6*.00256*(trees==='woods'?.7:.85)*.85*wind*wind;return {q,stud:q*1.2,lean:Math.max(q*1.1,9.6)}}
+const SHEAR=220; // lb each foot of nailed wood sheathing can take sideways on spruce studs (building code shear wall table)
+// A wood post or stud squeezed from the top and pushed from the side by wind. NDS 3.7 and 3.9, No. 2 spruce. L in feet, w in lb per foot
+function studUse({b=1.5,d,L,P=0,w=0,big}){
+  const A=b*d,Z=b*d*d/6,FcE=.822*(big?370000:510000)/(L*12/d)**2,one=(P,w,cd)=>{const fs=(big?500:1150*(d<4?1.15:1.1))*cd,x=(1+FcE/fs)/1.6,Fc=fs*(x-Math.sqrt(x*x-FcE/fs/.8)),fc=P/A,fb=w*L*L/8*12/Z;if(!w)return fc/Fc;return fc>=FcE?9:(fc/Fc)**2+fb/((big?500:875*(SF[d]||1)*1.15)*cd*(1-fc/FcE))};
+  return Math.max(one(P,0,1.15),w?one(P*.8,w*.75,1.6):0,w?one(P*.2,w,1.6):0);
 }
 const FD={ // floor: wood sits on beams, slab is concrete. b: how wide it meets the ground, in inches
  pier:{n:'Concrete piers (Sonotubes) with rebar',s:'Concrete piers',floor:'wood',d:'Cardboard tubes in deep holes, filled with concrete and steel bars. The bottoms sit below the frost.',size:'Pier size',more:'pier in each row',
@@ -486,17 +508,18 @@ const inch=n=>{n=Math.round(n*8)/8;const w=Math.floor(n),f=(n-w)*8,g=f%4===0?4:f
 const ftin=n=>{n=Math.round(n*8)/8;const f=Math.floor(n/12),r=n-f*12;return f?`${f} ft${r?` ${inch(r)} in`:''}`:`${inch(r)} in`};
 const memo=new Map();
 function struct(s){
-  const key=JSON.stringify([s.w,s.d,s.h,s.roof,s.slope,s.porch,s.open.filter(o=>o.kind==='window'||o.kind==='door'),s.asm,s.oc,s.raft,s.mid,s.posts,s.tiers,s.bench,s.found,s.site,s.stove,useOf(s)]);
+  const key=JSON.stringify([s.w,s.d,s.h,s.roof,s.slope,s.porch,s.open.filter(o=>o.kind==='window'||o.kind==='door'),s.asm,s.oc,s.roc,s.rd,s.raft,s.mid,s.posts,s.tiers,s.bench,s.found,s.site,s.stove,useOf(s)]);
   if(memo.has(key))return memo.get(key);if(memo.size>30)memo.clear();
-  const I=1/12,st={mem:[],sup:[],issues:[],lines:[]},{w:W,d:D,h,slope:sl,porch}=s,G=s.roof==='gable',hyp=Math.hypot(1,sl),hw=W/2,hd=D/2,oc=(s.oc||16)/12,ov=1;
+  const I=1/12,st={mem:[],sup:[],issues:[],lines:[]},{w:W,d:D,h,slope:sl,porch}=s,G=s.roof==='gable',hyp=Math.hypot(1,sl),hw=W/2,hd=D/2,oc=(s.oc||16)/12,roc=(s.roc||s.oc||16)/12,ov=1;
   const A=asmOf(s),fi=A.findIndex(l=>l[0]==='frame'),tim=A[fi][1]==='timber',ft=prod(A[fi]).in*I,zo=A.slice(fi+1).reduce((q,l)=>q+prod(l).in,0)*I,{snow,frost,soil}=site(s),sn=snowOn(s),qd=12*hyp,qr=sn.side+qd,qb=sn.all+qd,qf=50,qw=12,bp=1.5*I;
   const stud=ft>.4?'2x6':'2x4',F=foundOf(s),K=FD[F.type],size=K.sizes[F.size],slab=K.floor==='slab',ang=Math.round(Math.atan(sl)*1800/Math.PI)/10;
   const add=m=>{m.i=st.mem.length;st.mem.push(m);return m},rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
-  Object.assign(st,{ft,zo,tim,ang,hyp,oc,F,K,size,slab,frost,snow,soil:SOIL[soil],fi,area:W*D,rim:2*(W+D)});
+  Object.assign(st,{roc:roc*12,wind:windOn(s),plates:{},roofQ:{},ft,zo,tim,ang,hyp,oc,F,K,size,slab,frost,snow,soil:SOIL[soil],fi,area:W*D,rim:2*(W+D)});
   // rafters and the beams that carry them
-  const RK=raftOf(s),R0=RAFT[RK],run=G?hw-zo:D-2*zo,half=!G&&!!s.mid,span=Math.max(half?run/2:run,G?0:porch),live=sn.side/qr,RB=R0.b*I;
+  const RK=raftOf(s),R0={...RAFT[RK]},run=G?hw-zo:D-2*zo,half=!G&&!!s.mid,span=Math.max(half?run/2:run,G?0:porch),live=sn.side/qr,RB=R0.b*I;
+  if(R0.ds.includes(s.rd)){R0.ds=[s.rd];st.manual=1} // the person picked the size
   const mid=half?midBeam():null;let RD,rr;
-  for(RD of R0.ds){const o={b:R0.b,w:qr*oc,L:span,rep:1,lvl:R0.lvl,hyp,live};rr=stress({...o,d:RD});
+  for(RD of R0.ds){const o={b:R0.b,w:qr*roc,L:span,rep:1,lvl:R0.lvl,hyp,live};rr=stress({...o,d:RD});
     if(mid){const cut=Math.min(mid.b*I,ft,RD/4*I*hyp/sl)*sl/hyp*12;rr=Math.max(rr,stress({...o,d:RD-cut,L:run/2,vk:1.25,stiff:0,live:0}))} // notched where it crosses the beam
     if(rr<=1)break}
   const rl=Math.max(D-2*zo,porch),post=G&&s.mid,rw=G?qb*hw:0,ridge=G?pickBeam({w:rw,L:post?Math.max(D/2-zo,porch):rl,live:sn.all/qb,bear:ft*12}):porch?pickBeam({w:qr*(porch/2+ov),L:W-1,live,bear:5.5}):null;
@@ -518,10 +541,10 @@ function struct(s){
   const Ys={},level=w=>G?w==='left'||w==='right':w==='front'||w==='back';
   if(G)Ys.left=Ys.right=h+sl*(zo+seat);else{Ys.back=h+sl*(zo+seat);Ys.front=h+sl*(D-zo-ft+seat)}
   st.Ys=Ys;const px=hw-zo-2.75*I,pz=hd+porch-.3;st.px=px;st.pz=pz;
-  let gapB=RB;const spots=(a,b,from,to)=>{const q=[a];for(let x=from;x<to;x+=oc)if(x>a+.075+gapB&&x<b-.075-gapB)q.push(x);q.push(b);return q};
+  let gapB=RB;const spots=(a,b,from,to,oc=roc)=>{const q=[a];for(let x=from;x<to;x+=oc)if(x>a+.075+gapB&&x<b-.075-gapB)q.push(x);q.push(b);return q};
   if(G){
     const xf=hw-zo,hb=ridge.b/24,kb=k-ridge.d*I,lo=x=>k-sl*x,e=hw+ov,body=[[xf-seat,lo(xf-seat)],[xf,Ys.right],[xf,lo(xf)]],end=[[e,lo(e)],[e,lo(e)+V],[0,k+V]];
-    st.hb=hb;const a=-hd+zo+RB/2,b=hd-zo-RB/2,z0=-hd-ov+FB/2,z1=hd+porch+ov-FB/2,R=[...spots(a,b,-hd,hd)];if(porch)for(let z=-hd;z<z1-.6;z+=oc)if(z>b+.2)R.push(z);
+    st.hb=hb;const a=-hd+zo+RB/2,b=hd-zo-RB/2,z0=-hd-ov+FB/2,z1=hd+porch+ov-FB/2,R=[...spots(a,b,-hd,hd)];if(porch)for(let z=-hd;z<z1-.6;z+=roc)if(z>b+.2)R.push(z);
     st.rz=[z0,...R,z1];const len=(e*hyp)*12+RD*sl;
     for(const z of st.rz)for(const q of [1,-1]){const fly=z===z0||z===z1;add({n:fly?'Fly rafter':'Rafter',nom:rn,len,grp:'roof',ax:'z',p:z,t:fly?FB:RB,qty:fly?1:rq,cut:`${ang}° plumb cuts${fly?'':', birdsmouth'}`,pts:[[0,k],[hb,k],[hb,lo(hb)],...(fly?[]:body),...end].map(([x,y])=>[q*x,y])})}
     for(const [u,v] of [[z0+FB/2,R[0]-RB/2],[Math.max(...R)+RB/2,z1-FB/2]])for(const q of [1,-1])for(let c=.5;c<e-.1;c+=2)add({n:'Overhang block',nom:rn,len:(v-u)*12,grp:'roof',ax:'z',p:(u+v)/2,t:v-u,cut:'square',pts:[[c,lo(c)],[c+.125/hyp,lo(c+.125/hyp)],[c+.125/hyp-RD*I*-sl/hyp,lo(c+.125/hyp)+RD*I/hyp],[c+RD*I*sl/hyp,lo(c)+RD*I/hyp]].map(([x,y])=>[q*x,y])});
@@ -551,13 +574,13 @@ function struct(s){
   const rh0=post?hd/2:hd,rz0=mid?hd/2:hd,ridgeP=G?[rw*(rh0+(porch?porch/2:ov)),rw*(rh0+ov)]:[0,0],qwall={};st.heads={};st.solid={};
   for(const w of WALLS){
     const L=len(s,w),side=w==='left'||w==='right',u0=side?zo+ft:zo,u1=L-u0,lv=level(w),P=G&&!side?ridgeP[w==='front'?0:1]:mid&&side?mid.end:0,hb=G?st.hb:mid?mid.b/24:0,pv=lv?bp:bp*hyp;
-    const roofQ=!lv?0:G?qr*(W/4+ov):w==='back'?qr*(rz0+ov):qr*(rz0+(porch?porch/2:ov));qwall[w]=roofQ+qw*(lv?Ys[w]:h+sl*(G?W/4:D/2));
+    const roofQ=!lv?0:G?qr*(W/4+ov):w==='back'?qr*(rz0+ov):qr*(rz0+(porch?porch/2:ov));qwall[w]=roofQ+qw*(lv?Ys[w]:h+sl*(G?W/4:D/2));st.roofQ[w]=roofQ;
     const holes=s.open.filter(o=>o.wall===w&&(o.kind==='window'||o.kind==='door')).sort((a,b)=>a.u-b.u),beamTop=tim&&lv,db=beamTop?pickPlate():0,ty=u=>lv?Ys[w]:topAt(s,w,u),under=u=>ty(u)-(beamTop?db*I:2*pv),taken=[];
     const m=(n,nom,len,pts,x={})=>add({n,nom,len,grp:'walls',wall:w,pts,cut:'square',...x}),free=(a,b)=>!taken.some(([c,d])=>a<d-.01&&b>c+.01);
     const up=(n,c,y0,y1,x={})=>{const a=c-.0625,b=c+.0625,t=y1??[under(a),under(b)],[p,q]=Array.isArray(t)?t:[t,t];if(Math.min(p,q)-y0<.125)return;const slant=Math.abs(p-q)>.005;m(n,stud,(Math.max(p,q)-y0)*12,[[a,y0],[b,y0],[b,q],[a,p]],{cut:slant?`top cut ${ang}°`:'square',...x})};
     const full=(n,c,x)=>{if(c<u0+.06||c>u1-.06||!free(c-.0625,c+.0625))return false;taken.push([c-.0625,c+.0625]);up(n,c,bp,undefined,x);return true};
     function posts(){const e=side?-2.75*I:2.75*I,c=[u0+e,u1-e],n=Math.ceil((u1-u0)/8);for(let i=1;i<n;i++){const want=u0+(u1-u0)*i/n;let best=null;for(let u=u0+1;u<u1-1;u+=.125)if(!holes.some(o=>Math.abs(u-o.u)<o.w/2+.45)&&(best==null||Math.abs(u-want)<Math.abs(best-want)))best=u;if(best!=null&&!c.some(q=>Math.abs(q-best)<1.5))c.push(best)}return c.sort((a,b)=>a-b)}
-    function pickPlate(){const c=postsAt(),L=Math.max(...c.slice(1).map((v,i)=>v-c[i]));let d,r;for(d of [5.5,7.5,9.5,11.5]){r=stress({b:5.5,d,w:roofQ,L})*1.45;if(r<=1)break}if(r>1)st.issues.push({k:'plate',wall:w,r});return d}
+    function pickPlate(){const c=postsAt(),L=Math.max(...c.slice(1).map((v,i)=>v-c[i]));let d,r;for(d of [5.5,7.5,9.5,11.5]){r=stress({b:5.5,d,w:roofQ,L})*1.45;if(r<=1)break}st.plates[w]=r;if(r>1)st.issues.push({k:'plate',wall:w,r});return d}
     function postsAt(){return posts.c??=posts()}
     const cuts=[...holes.filter(o=>o.kind==='door').map(o=>[o.u-o.w/2,o.u+o.w/2])];let a=u0;for(const [c,d] of [...cuts,[u1,u1]]){if(c-a>.1)m('Bottom plate',stud,(c-a)*12,rect(a,c,0,bp),{pt:slab});a=d}
     if(beamTop)m('Timber beam',`6x${Math.ceil(db)}`,(u1-u0)*12,rect(u0,u1,ty(0)-db*I,ty(0)),{beam:1,cut:'tenon ends'});
@@ -571,9 +594,9 @@ function struct(s){
       const a=o.u-o.w/2,b=o.u+o.w/2,top=o.v+o.h,over=P&&a-.125<L/2+rh&&b+.125>L/2-rh,bear=lv&&!tim;
       const hd=bear||over?pickBeam({w:bear?roofQ+20:20,L:o.w+.25,P:over?P:0,a:over?clamp(L/2-a,.1,o.w):undefined},{ds:[3.5,5.5,7.25,9.25,11.25],ns:ft>.4?[2,3]:[2]}):{d:1.5,n:1,b:1.5,nom:stud,flat:1,r:0};
       const R=bear?(roofQ+20)*o.w/2+(over?P:0):over?P:0,nj=clamp(Math.ceil(R/(425*1.5*ft*12)),1,3),ea=a-nj*.125,eb=b+nj*.125,room=Math.min(under(ea),under(eb))-top,need=hd.d*I;
-      st.heads[o.id]={...hd,nj,room:room*12};if(room<need-.005)st.issues.push({k:'room',o,need:hd.d,room:room*12,wall:w});if(hd.r>1)st.issues.push({k:'head',o,r:hd.r});
-      const ht=Math.min(need,Math.max(room,.08));m(hd.flat?'Flat header':'Header',hd.nom,(eb-ea)*12,rect(ea,eb,top,top+ht),{qty:hd.n,beam:!hd.flat});
-      for(const g of [-1,1]){const e=g<0?a:b;for(let j=0;j<nj;j++){const c=e+g*(.0625+j*.125);if(c<u0+.05||c>u1-.05)continue;taken.push([c-.0625,c+.0625]);up('Jack stud',c,bp,top)}full('King stud',e+g*(nj*.125+.0625))}
+      st.heads[o.id]={...hd,nj,room:room*12,jr:R/(425*1.5*ft*12*nj)};if(room<need-.005)st.issues.push({k:'room',o,need:hd.d,room:room*12,wall:w});if(hd.r>1)st.issues.push({k:'head',o,r:hd.r});
+      const ht=Math.min(need,Math.max(room,.08));m(hd.flat?'Flat header':'Header',hd.nom,(eb-ea)*12,rect(ea,eb,top,top+ht),{qty:hd.n,beam:!hd.flat,hole:o.id});
+      for(const g of [-1,1]){const e=g<0?a:b;for(let j=0;j<nj;j++){const c=e+g*(.0625+j*.125);if(c<u0+.05||c>u1-.05)continue;taken.push([c-.0625,c+.0625]);up('Jack stud',c,bp,top,{hole:o.id})}const at=e+g*(nj*.125+.0625),nk=clamp(Math.ceil(studUse({d:ft*12,L:under(at)-bp,P:tim?0:roofQ*oc/2,w:st.wind.stud*(o.w+oc)/2})-.005),1,3);let put=0;for(let j=0;j<nk;j++)if(full('King stud',at+g*j*.125,{hole:o.id,side:g}))put++;for(const k of st.mem)if(k.n==='King stud'&&k.wall===w&&k.hole===o.id&&k.side===g)k.nk=put}
       taken.push([a,b]);
       if(o.kind==='window'){m('Rough sill',stud,o.w*12,rect(a,b,o.v-bp,o.v));}
       const crip=u=>{if(!(over&&Math.abs(u-L/2)<ridgeN()*.0625+.07))up('Cripple stud',u,top+ht);if(o.kind==='window'&&o.v>.35)up('Cripple stud',u,bp,o.v-bp)};
@@ -581,7 +604,7 @@ function struct(s){
       if(over)rp(top+ht);
     }
     function ridgeN(){return clamp(Math.ceil(P/(425*1.5*ft*12)),2,5)}
-    function rp(y0){const n=ridgeN(),yt=G?k-ridge.d*I:mid.under;if(yt-y0>.08)m(G?'Ridge post':'Beam post',stud,(yt-y0)*12,rect(L/2-n*.0625,L/2+n*.0625,y0,yt),{qty:n,beam:1})}
+    function rp(y0){const n=ridgeN(),yt=G?k-ridge.d*I:mid.under;if(yt-y0>.08)m(G?'Ridge post':'Beam post',stud,(yt-y0)*12,rect(L/2-n*.0625,L/2+n*.0625,y0,yt),{qty:n,beam:1,r:P/(n*425*1.5*ft*12)})}
     if(P&&!holes.some(o=>o.u-o.w/2-.125<L/2+rh&&o.u+o.w/2+.125>L/2-rh))rp(bp);
     for(let x=0;x<=L;x+=oc)full(tim?'Infill stud':'Stud',x);
     let sum=0,e=u0;for(const o of [...holes,{u:u1+1,w:2}]){const c=Math.min(o.u-o.w/2,u1);if(c-e>=2)sum+=c-e;e=o.u+o.w/2}st.solid[w]=sum;
@@ -589,7 +612,7 @@ function struct(s){
   // floor
   const fx=hw-zo,fz=hd-zo,yj=-1.72*I,yb=yj-5.5*I,qside=qwall.left,gap=n=>(2*fz-.8)/(n-1);
   if(!slab){
-    let n=2;const bad=n=>Math.max(stress({b:1.5,d:5.5,w:qf*oc,L:gap(n),rep:1,cd:1,stiff:240}),stress({b:3,d:5.5,w:qside,L:gap(n)}));while(n<8&&bad(n)>1)n++;if(F.type==='skid')n+=F.more;n=Math.max(2,n);if((mid||post)&&n%2===0)n++;st.floorR=bad(n);
+    let n=2;const bad=n=>Math.max(stress({b:1.5,d:5.5,w:qf*oc,L:gap(n),rep:1,cd:1,stiff:240}),stress({b:3,d:5.5,w:qside,L:gap(n)}));while(n<8&&bad(n)>1)n++;if(F.type==='skid')n+=F.more;n=Math.max(2,n);if((mid||post)&&n%2===0)n++;st.floorR=bad(n);st.joistR=stress({b:1.5,d:5.5,w:qf*oc,L:gap(n),rep:1,cd:1,stiff:240});st.sideR=stress({b:3,d:5.5,w:qside,L:gap(n)});
     for(let i=0;i<n;i++)st.lines.push({z:-fz+.4+i*gap(n),tz:gap(n)*(i&&i<n-1?1:.5)+(i&&i<n-1?0:.4),end:i===n-1?'front':i?'':'back',mid:(mid||post)&&i===(n-1)/2});
     const jl=(2*fz-.25)*12,js=[-fx+.0625,-fx+.1875,fx-.1875,fx-.0625];for(let x=-hw;x<hw;x+=oc)if(x>-fx+.35&&x<fx-.35)js.push(x);st.joists=js;
     for(const x of js)add({n:Math.abs(x)>fx-.2?'Side joist':'Joist',nom:'2x6',len:jl,grp:'floor',ax:'z',p:0,t:2*fz-.25,cut:'square',pts:rect(x-.0625,x+.0625,yb,yj)});
@@ -597,7 +620,7 @@ function struct(s){
   }else st.joists=[];
   if(porch){
     const a=fz+.125,b=hd+porch-.125,own=slab;for(const z of [a-.0625,b+.0625])add({n:'Porch rim',nom:'2x6',len:2*fx*12,grp:'floor',ax:'z',p:z,t:.125,pt:1,cut:'square',pts:rect(-fx,fx,yb,yj)});
-    for(const x of spots(-fx+.0625,fx-.0625,-hw,hw))add({n:'Porch joist',nom:'2x6',len:(b-a)*12,grp:'floor',ax:'z',p:(a+b)/2,t:b-a,pt:1,cut:'square',pts:rect(x-.0625,x+.0625,yb,yj)});
+    for(const x of spots(-fx+.0625,fx-.0625,-hw,hw,oc))add({n:'Porch joist',nom:'2x6',len:(b-a)*12,grp:'floor',ax:'z',p:(a+b)/2,t:b-a,pt:1,cut:'square',pts:rect(x-.0625,x+.0625,yb,yj)});
     st.lines.push({z:pz,tz:porch/2,porch:1});
   }
   // what comes down on each spot
@@ -633,10 +656,31 @@ function struct(s){
     st.inside.forEach((p,i)=>{let e;for(const z of FD.pier.sizes.slice(2)){const t=z.t*I,B=z.b*I;e={n:st.inside.length>1?`middle post ${i+1}`:'the middle post',x:p.x,z:0,post:1,sz:z,load:p.P+145*Math.PI/4*(t*t*frost+(B*B-t*t)*.45),cap:q*Math.PI/4*B*B};if(e.load<=e.cap)break}st.sup.push(e)})}
   if(!slab)for(const p of st.inside)add({n:'Post block',nom:'2x6',len:p.b,grp:'floor',ax:'z',p:0,t:p.b*I,qty:Math.ceil(p.b/1.5),cut:'square',pts:rect(p.x-p.b/24,p.x+p.b/24,yb,yj)});
   st.total=qb*(G?(W+2*ov)*(D+porch+2*ov):(W+2*ov)*(D+porch+2*ov))+qf*W*(D+porch)+qw*(2*(W+D)*h+sl*(G?W*W/2:W*D+D*D))+(isSauna(s)?700:0);
+  // how hard every upright works: the roof on top, wind from the side
+  st.rack={};for(const m of st.mem)if(m.wall&&/^(Stud|Corner stud|King stud|Infill stud)$/.test(m.n)){const o=m.hole&&s.open.find(o=>o.id===m.hole),L=m.len*I;m.r=studUse({d:ft*12,L,P:st.tim?0:st.roofQ[m.wall]*(o?oc/2:oc),w:st.wind.stud*(o?(o.w+oc)/2:oc)})/(m.nk||1);m.wide=o?.w}
+    else if(m.n==='Timber post')m.r=studUse({b:5.5,d:5.5,big:1,L:m.len*I,P:(st.roofQ[m.wall]||0)*8,w:0});else if(m.n==='Porch post')m.r=studUse({b:5.5,d:5.5,big:1,L:m.len*I,P:porchP});
+  // wind trying to push the whole building over sideways. Each pair of walls holds back the wind on the other pair.
+  {const up=G?sl*W/2:sl*D,a=D*h/2+(G?(D+porch)*up:D*up/2),b=W*h/2+(G?W*up/2:W*up),sh=A.some(l=>l[0]==='sheath');
+    if(!tim)for(const w of WALLS){const V=st.wind.lean*(w==='front'||w==='back'?a:b)/2,cap=sh?st.solid[w]*SHEAR:0;st.rack[w]={V,cap,r:cap?V/cap:9}}}
   st.worst=st.sup.reduce((a,b)=>b.load/b.cap>a.load/a.cap?b:a);st.use=st.worst.load/st.worst.cap;
   memo.set(key,st);return st;
 }
 const shownBot=.5;
+// How hard each piece works. 1 is its limit. null means it only fills in or ties things together.
+function memUse(st,m){
+  if(m.r!=null)return m.r;
+  switch(m.n){case 'Rafter':return st.rr;case 'Ridge beam':return st.ridge.r;case 'Porch beam':return (st.eave||st.ridge).r;case 'Porch cross beam':return st.cross.r;case 'Middle beam':return st.mid.r;case 'Middle post':return (st.post||st.mid.post).r;
+    case 'Header':return st.heads[m.hole]?.r??null;case 'Jack stud':return st.heads[m.hole]?.jr??null;case 'Timber beam':return st.plates[m.wall]??null;case 'Floor beam':return st.base.r;case 'Joist':return st.joistR;case 'Side joist':return st.sideR}
+  return null;
+}
+const LOADK=[['raft','Rafters',/^Rafter$/,'They hold the snow.'],['ridge','Roof beams',/Ridge beam|Middle beam|Porch (cross )?beam|Timber beam/,'They hold the ends of the rafters.'],['stud','Studs',/^(Stud|Corner stud|Infill stud)$/,'They hold up the roof and stand against the wind.'],['king','Studs beside openings',/King|Jack/,'They take the roof and wind that the window or door would have held.'],['head','Beams over openings',/^Header$/,'They carry the roof across windows and doors.'],['post','Posts',/post$/,'They carry the beams down to the ground.'],['joist','Floor boards and beams',/oist$|Floor beam/,'They hold people, furniture and walls.']];
+function loads(s){
+  const st=struct(s);if(st.loads)return st.loads;const out=[];
+  for(const [k,n,re,d] of LOADK){let r=-1,at=null;for(const m of st.mem)if(re.test(m.n)){const x=memUse(st,m);if(x!=null&&x>r){r=x;at=m}}if(at)out.push({k,n,re,d,r,at,size:at.nom})}
+  out.push({k:'ground',n:'The ground',r:st.use,d:`It holds everything up. ${st.worst.n[0].toUpperCase()+st.worst.n.slice(1)} carries the most.`,sup:st.worst});
+  return st.loads=out.sort((a,b)=>b.r-a.r);
+}
+const leanOf=st=>Object.entries(st.rack).reduce((a,[w,x])=>!a||x.r>a.r?{w,...x}:a,null);
 // Same kind of findings as the wall checker
 function checkFound(s){
   const q=struct(s),{K,F}=q,out=[],add=(bad,title,text,label,fix)=>out.push({bad,title,text,label,fix,at:[]}),lb=n=>Math.round(n/50)*50,num=n=>lb(n).toLocaleString('en-US'),set=o=>n=>{n.found={...foundOf(n),...o}},W=q.worst,per=W.per?' on each foot':'';
@@ -675,14 +719,15 @@ function keepUp(s){
 function roofFixes(s){
   const st=struct(s);if(st.fixes)return st.fixes;const out=[],G=s.roof==='gable',weak=q=>q.rr>1||q.ridge?.r>1||q.mid&&(q.mid.r>1||q.mid.clash)||q.post&&(q.post.r>1||q.post.clash);
   const go=(label,fn,why)=>{const fix=n=>{fn(n);keepUp(n)},n=copy(s);fix(n);const q=struct(n);if(!weak(q)&&q.issues.length<=st.issues.length&&(q.use<=1||st.use>1))out.push({label,fix,q,n,why:why(q)})},pc=q=>`${Math.round(q.rr*100)}%`;
-  if((s.oc||16)>16)go('Put boards 16 in apart',n=>{n.oc=16},q=>`More boards share the snow. They would work at ${pc(q)}.`);
-  if(raftOf(s)==='wood'&&st.rr>1)go('Double the rafters',n=>{n.raft='double'},q=>`Two ${q.rname} boards at every spot, working at ${pc(q)}. Easy to buy, but heavy to lift.`);
-  if(raftOf(s)!=='lvl'&&st.rr>1)go('Use engineered rafters',n=>{n.raft='lvl'},q=>`Glued boards ${inch(q.rafter)} in deep, working at ${pc(q)}. The room stays open.`);
-  if(!G&&!s.mid)go('Add a middle beam',n=>{n.mid=1;delete n.posts},q=>`Holds the rafters halfway, so ${q.rword} boards are enough. ${q.mid.posts.length?`${q.mid.posts.length} post${q.mid.posts.length>1?'s':''} inside`:'No posts inside'}, and ${ftin(Math.floor(q.mid.under*12))} of space under it.`);
+  if(st.manual)go('Let me pick the rafter size',n=>{delete n.rd},q=>`${q.rword} boards would work at ${pc(q)}.`);
+  if(st.roc>16)go('Put the rafters 16 in apart',n=>{n.roc=16},q=>`More boards share the snow. They would work at ${pc(q)}.`);
+  if(raftOf(s)==='wood'&&st.rr>1)go('Double the rafters',n=>{n.raft='double';delete n.rd},q=>`Two ${q.rname} boards at every spot, working at ${pc(q)}. Easy to buy, but heavy to lift.`);
+  if(raftOf(s)!=='lvl'&&st.rr>1)go('Use engineered rafters',n=>{n.raft='lvl';delete n.rd},q=>`Glued boards ${inch(q.rafter)} in deep, working at ${pc(q)}. The room stays open.`);
+  if(!G&&!s.mid)go('Add a middle beam',n=>{n.mid=1;delete n.posts;delete n.rd},q=>`Holds the rafters halfway, so ${q.rword} boards are enough. ${q.mid.posts.length?`${q.mid.posts.length} post${q.mid.posts.length>1?'s':''} inside`:'No posts inside'}, and ${ftin(Math.floor(q.mid.under*12))} of space under it.`);
   if(G&&!s.mid&&st.ridge.r>1)go('Add a post inside',n=>{n.mid=1},q=>`One ${q.post.nom} post in the middle of the room holds the roof beam.`);
   if(s.mid&&!G&&s.posts!=null)go('Let me place the posts',n=>{delete n.posts},q=>`${q.mid.posts.length} post${q.mid.posts.length===1?'':'s'} would do it.`);
   if(s.mid&&(st.post?.clash||st.mid?.clash))go('Take the middle support out',n=>{delete n.mid;delete n.posts},()=>'The roof can stand without it.');
-  if(!G)go('Use a pointy roof',n=>{n.roof='gable';n.slope=1;delete n.mid;delete n.posts},q=>`Each rafter only reaches ${Math.round(q.span)} ft. The whole shape changes.`);
+  if(!G)go('Use a pointy roof',n=>{n.roof='gable';n.slope=1;delete n.mid;delete n.posts;delete n.rd},q=>`Each rafter only reaches ${Math.round(q.span)} ft. The whole shape changes.`);
   return st.fixes=out;
 }
 function checkFrame(s){
@@ -694,15 +739,18 @@ function checkFrame(s){
   }
   const R=(bad,title,text)=>{const l=roofFixes(s);out.push({bad,title,text:text+(l.length?'':' I have no fix for this one. A truss maker or an engineer might.'),at:[],label:l[0]?.label,fix:l[0]?.fix,fixes:l})};
   const load=`${Math.round(q.sn.side)} pounds of snow plus ${Math.round(q.qd)} pounds of roof on every square foot`,over=r=>`${Math.round(r*100)}% of what ${r===q.rr?'they':'it'} can take`;
-  if(q.rr>1)R(1,'The rafters are too weak',`They reach ${Math.round(q.span)} feet and hold ${load}. Even ${q.rword} boards would be at ${over(q.rr)}.`);
+  if(q.rr>1)R(1,'The rafters are too weak',`They reach ${Math.round(q.span)} feet and hold ${load}. ${q.manual?`Your ${q.rword} boards are`:`Even ${q.rword} boards would be`} at ${over(q.rr)}.`);
   if(q.ridge?.r>1)R(1,'The roof beam is too weak',`It holds ${load}. The biggest beam I know would be at ${over(q.ridge.r)}.`);
   if(q.mid?.r>1)R(1,'The middle beam is too weak',`It reaches ${Math.round(q.mid.l)} feet between supports. It would be at ${over(q.mid.r)}.`);
   if(q.post?.r>1)R(1,'The middle post is too weak',`It would be at ${over(q.post.r)}.`);
+  {const S2=q.mem.filter(m=>/^(Stud|Corner stud|Infill stud)$/.test(m.n)).reduce((a,m)=>!a||m.r>a.r?m:a,null),K2=q.mem.filter(m=>m.n==='King stud').reduce((a,m)=>!a||m.r>a.r?m:a,null),two6=n=>{const a=copy(asmOf(n));a.find(l=>l[0]==='frame')[1]='rock6';n.asm=a},can=q.ft<.4&&!q.tim,tries=[];
+    if(S2?.r>1){for(const [l,f] of [...((s.oc||16)>16?[['Put studs 16 in apart',n=>{n.roc=n.roc||n.oc;n.oc=16}]]:[]),...(can?[['Use 2x6 studs',two6]]:[]),['Lower the walls',n=>{n.h=Math.max(6.5,n.h-1.5)}],['Put studs 12 in apart',n=>{n.roc=n.roc||n.oc||16;n.oc=12}]]){const n=copy(s);f(n);if(!struct(n).mem.some(m=>/^(Stud|Corner stud|Infill stud)$/.test(m.n)&&m.r>1)){tries.push([l,f]);break}}
+      add(1,'The studs are too weak',`The tallest ${S2.nom} stud is ${ftin(S2.len)}. With the roof on top and a ${site(s).wind} mile an hour wind on the side, it would be at ${Math.round(S2.r*100)}% of what it can take.`,...(tries[0]||[]))}
+    else if(K2?.r>1)add(0,'Wide openings need more studs',`There is no room for enough full-height studs beside the ${ftin(K2.wide*12)} opening, so a big wind could bend them. Move it away from the corner, or make it narrower.`,...(can?['Use 2x6 studs',two6]:[]))}
   const way=q.mid?.clash||q.post?.clash;if(way)R(1,'A post is in the way',`A post that holds up the roof would stand right by ${way}.`);
   if(q.mid&&q.mid.under<6.67)add(0,'Low beam',`There is only ${ftin(Math.floor(q.mid.under*12))} under the middle beam, so tall people could bump their heads. Taller walls or another post would help.`);
   if(q.RK==='lvl'||q.mid||q.post||q.ridge?.lvl)add(0,'Get the big pieces checked','These sizes are my estimate. Before you buy, have an engineer or the lumber yard size the engineered boards, beams and posts for your roof.');
-  const thin=WALLS.filter(w=>q.solid[w]<4&&!q.tim);if(thin.length)add(0,'Not much solid wall',`The ${thin.map(w=>WALLNAME[w]).join(' and the ')} ${thin.length>1?'have':'has'} less than 4 feet of solid wall to stop the building from leaning. Ask about extra bracing.`);
-  if(asmOf(s)[q.fi][1]!=='rock6'&&!q.tim&&q.mem.some(m=>m.wall&&m.nom==='2x4'&&m.len>120))add(0,'Tall studs','Some 2x4 studs are over 10 feet long, so they could bend in the wind. 2x6 studs are stiffer.','Use 2x6 studs',n=>{const a=copy(asmOf(n));a.find(l=>l[0]==='frame')[1]='rock6';n.asm=a});
+  const thin=WALLS.filter(w=>!q.tim&&(q.solid[w]<4||q.rack[w].r>1)&&asmOf(s).some(l=>l[0]==='sheath'));if(thin.length)add(0,'Not much solid wall',`The ${thin.map(w=>WALLNAME[w]).join(' and the ')} ${thin.length>1?'have':'has'} little solid wall to stop the building from leaning in the wind. Ask about extra bracing.`);
   const long=q.mem.find(m=>m.len>240&&!/LVL/.test(m.nom));if(long)add(0,'Extra-long boards',`Each ${long.n.toLowerCase()} is ${ftin(long.len)}. Most yards stop at 20 feet, so order ahead or join them over a wall or beam.`);
   return out.sort((a,b)=>b.bad-a.bad);
 }
@@ -740,8 +788,8 @@ const STATES={
  VT:{n:'Vermont',frost:5,top:2500,src:"Vermont's 2025 building code, Annex V map",url:'https://wolcottvt.org/wp-content/uploads/2026/05/2025-Vermont-Fire-Building-Safety-Code.pdf',f:'The Vermont code wants footings at least 5 feet down, or deeper if your town says so.'},
  NH:{n:'New Hampshire',frost:4,top:2500,src:'the New Hampshire engineers and Army lab town study (2002)',url:'https://concordnh.gov/DocumentCenter/View/1224/NH-Snow-Loads---Structural-Engineers-of-NH',f:'4 feet is usual in New Hampshire, but I found no state rule. Ask your town.'},
  ME:{n:'Maine',frost:5,top:9e9,src:"Maine's town list (2015)",url:'https://design.medeek.com/resources/snow/DOCUMENTS/MAINE/Maine%20GSL%20Listing%20by%20Town_1215.pdf',f:'Maine towns set their own. About 4 feet on the coast, 5 inland and 6 in the western mountains, so this is a careful guess. Ask your town.'},
- MA:{n:'Massachusetts',frost:4,top:9e9,src:'the Massachusetts building code, Table 301.2(2)',url:'https://www.sec.state.ma.us/reg_pub/pdf/700/780051.pdf',f:'The Massachusetts code says 48 inches everywhere.'},
- CT:{n:'Connecticut',frost:3.5,top:9e9,src:'the 2022 Connecticut building code, Appendix AY',url:'https://portal.ct.gov/-/media/das/office-of-state-building-inspector/2022-state-codes/2022-csbc-final.pdf',f:'The Connecticut code says 42 inches everywhere.'}};
+ MA:{n:'Massachusetts',wind:140,frost:4,top:9e9,src:'the Massachusetts building code, Table 301.2(2)',url:'https://www.sec.state.ma.us/reg_pub/pdf/700/780051.pdf',f:'The Massachusetts code says 48 inches everywhere.'},
+ CT:{n:'Connecticut',wind:135,frost:3.5,top:9e9,src:'the 2022 Connecticut building code, Appendix AY',url:'https://portal.ct.gov/-/media/das/office-of-state-building-inspector/2022-state-codes/2022-csbc-final.pdf',f:'The Connecticut code says 42 inches everywhere.'}};
 const townKey=x=>x.toLowerCase().replace(/&/g,'and').replace(/\bsaint\b|\bst\b\.?/g,'st').replace(/\bmt\b\.?/g,'mount').replace(/^(w|e|n|s)\b\.? /,(m,c)=>({w:'west ',e:'east ',n:'north ',s:'south '})[c]).replace(/[^a-z0-9 ]/g,'').replace(/ +/g,' ').trim();
 const TOWNS=Object.entries(PLACES).flatMap(([st,g])=>Object.entries(g).flatMap(([k,l])=>{const [snow,ref,frost]=k.split('/').map(Number);return l.split('|').map(n=>({st,n,id:`${n}, ${st}`,key:townKey(n),snow,ref:ref||0,frost:frost||STATES[st].frost}))}));
 const townOf=id=>id?TOWNS.find(t=>t.id===id):null;
@@ -749,7 +797,7 @@ const OLDMA=["Leicester", "Lenox", "Leominster", "Leverett", "Lexington", "Leyde
 const NOPE={VT:70,NH:120,ME:100,MA:60,CT:40}; // stand-in when a state gives no number: the highest on its list
 // New Hampshire's study adds 2.1 lb for each 100 feet up, and takes it off going down. It stops at 2,500 feet.
 const snowAt=(t,elev)=>!t.snow?NOPE[t.st]:t.st==='NH'&&elev!=null?Math.ceil(t.snow+2.1*(Math.min(elev,2500)-t.ref)/100-1e-6):t.snow;
-const siteFor=(t,elev=null)=>({place:t.id,elev,snow:snowAt(t,elev),frost:t.frost});
+const siteFor=(t,elev=null)=>({place:t.id,elev,snow:snowAt(t,elev),frost:t.frost,wind:STATES[t.st].wind||115});
 function findTowns(q,max=8){
   let k=townKey(q),st=null;for(const [a,x] of Object.entries(STATES)){const m=k.match(new RegExp(`^(.+?) (?:${a.toLowerCase()}|${x.n.toLowerCase()})$`));if(m){k=m[1];st=a}}
   if(k.length<2)return [];const l=TOWNS.filter(t=>!st||t.st===st),rank=t=>t.key===k?0:t.key.startsWith(k)?1:t.key.includes(' '+k)?2:9;
@@ -769,20 +817,41 @@ function placeNotes(st){ // what to know about the numbers for this spot
   if(t.st==='ME')n.push({title:'Maine changed its method',text:'In late 2025 Maine started pointing builders to a lookup by street address. Check your address too.',soft:1});
   return n;
 }
-// Rough extra cost of a roof frame that is more than plain boards
-const roofExtra=q=>{const ft=q.mem.reduce((a,m)=>a+(m.n==='Rafter'?m.len/12:0),0);return (q.RK==='double'?ft*q.rafter*.22:q.RK==='lvl'?ft*q.rafter*.38:0)+(q.mid?q.mid.n*q.ridgeL*q.mid.d*(q.mid.lvl?.6:.25)+200:0)+st0(q)},st0=q=>q.inside.length*(q.slab?520:140);
+/* ---------- what it costs: every line can be changed ----------
+ p is my starting guess for one unit. s.prices[k] holds what the person typed: p, their price, and have, how much they already own. */
+const FTUSD={'2x4':.65,'2x6':1,'2x8':1.4,'2x10':1.85,'2x12':2.4,'4x4':1.8,'6x6':4.5,'6x8':6.5,'6x10':8.5,'6x12':10.5,'8x8':9};
+const boardUsd=k=>{const lv=k.match(/^LVL 1 3\/4 x (\d+)/),t=/treated/.test(k);return lv?Math.round(+lv[1]*.72*4)/4:Math.round((FTUSD[k.replace(' treated','')]||5)*(t?1.35:1)*100)/100};
+const MOREUSD=[[/^ZIP/,34,'sheet'],[/^OSB/,18,'sheet'],[/^Plywood, 3\/4/,52,'sheet'],[/^Plywood/,32,'sheet'],[/^Tube form, (\d+) inch, (\d+)/,m=>Math.round(m[1]*m[2]*.28),'tube'],[/^Pier base form/,28,'form'],[/^Concrete, cubic/,210,'yard'],[/^Rebar/,.9,'ft'],[/^Foam board/,48,'sheet'],[/^Heavy plastic/,.15,'sq ft'],[/^Anchor bolts/,3,'bolt'],[/^Screw piles/,350,'pile'],[/^Solid 4 inch/,3,'block'],[/^Washed stone/,65,'yard'],[/^Packed gravel/,50,'yard'],[/^Rafter ties/,1.5,'tie'],[/^Post or beam brackets/,28,'bracket'],[/^Post caps/,22,'piece']];
+const INSUL={rock4:1.3,rock6:2,glass:.8,timber:2,bare:0,spray:4.5},costMemo=new Map();
+const GOODS={wood:'Boards and beams',sheet:'Plywood and sheets',found:'Foundation',wall:'Wall layers',roof:'Roof and floor',open:'Windows and doors',things:'Furniture and extras',other:'Everything else'};
+function costs(s){
+  const key=JSON.stringify([s.w,s.d,s.h,s.roof,s.slope,s.porch,s.open,s.stuff,s.asm,s.oc,s.roc,s.rd,s.raft,s.mid,s.posts,s.tiers,s.bench,s.found,s.site,s.stove,useOf(s),s.prices]);if(costMemo.has(key))return costMemo.get(key);if(costMemo.size>30)costMemo.clear();
+  const st=struct(s),{boards,more}=shopping(s),rows=[],own=s.prices||{},hut=!isSauna(s),cold=coldOf(s),asm=asmOf(s),num1=x=>Math.round(x*10)/10;
+  const add=(g,k,n,q,u,p,x={})=>{q=num1(q);if(!(q>0))return;const o=own[k]||{},price=o.p??p,have=Math.min(q,o.have||0);rows.push({g,k,n,q,u,guess:p,p:price,have,mine:o.p!=null,total:(q-have)*price,...x})};
+  const feet={};for(const b of boards)feet[b.k]=(feet[b.k]||0)+b.f*b.c;for(const k in feet)add('wood','b:'+k,k.replace(/^LVL/,'Engineered board (LVL)'),feet[k],'ft',boardUsd(k));
+  const bags=+(more.find(m=>/^Concrete, cubic/.test(m[0]))?.[1]||9)<1.5;
+  for(const [n,q] of more){if(bags?/^Concrete, cubic/.test(n):/80 lb bags/.test(n))continue;if(/80 lb bags/.test(n)){add('found','m:bags','Concrete, 80 lb bags',+q,'bag',7);continue}
+    const f=MOREUSD.find(([re])=>re.test(n));if(!f)continue;const m=n.match(f[0]);add(f[2]==='sheet'&&!/^Foam/.test(n)?'sheet':/^(Rafter ties|Post caps)/.test(n)?'wood':'found','m:'+n,n.replace(/, 4x8 sheets/,'').replace(/, (cubic yards|feet|sq ft)$/,'').replace(/^Post or beam brackets/,'Pier and post brackets'),+q,f[2],typeof f[1]==='function'?f[1](m):f[1])}
+  const wallA=2*(s.w+s.d)*s.h+(s.roof==='gable'?s.slope*s.w*s.w/2:s.slope*s.d*(s.w+s.d))-s.open.reduce((a,o)=>a+(KINDS[o.kind].hole?o.w*o.h:0),0),A=Math.round(wallA*1.1),roofA=Math.round((s.w+2)*(s.d+s.porch+2)*st.hyp*1.1),fl=s.w*s.d;
+  asm.forEach(([t,k],i)=>{const q=P[t].list[k];if(t==='sheath')return;if(t==='frame'){if(INSUL[k])add('wall','l:'+t+':'+k,k==='spray'?'Spray foam':k==='glass'?'Fiberglass':'Rock wool between the studs',A,'sq ft',INSUL[k]);return}
+    if(!asm.slice(0,i).some(l=>l[0]===t&&l[1]===k))add('wall','l:'+t+':'+k,q.n,A*asm.filter(l=>l[0]===t&&l[1]===k).length,'sq ft',q.usd)});
+  add('roof','r:metal','Metal roofing',roofA,'sq ft',4);add('roof','r:paper','Roof underlayment',roofA,'sq ft',.35);if(!cold){add('roof','r:wool','Rock wool, roof'+(st.slab?'':' and floor'),Math.round(fl*st.hyp+(st.slab?0:fl)),'sq ft',2);add('roof','r:ceil',hut?'Ceiling boards':'Cedar ceiling and foil',Math.round(fl*st.hyp*1.1),'sq ft',hut?4:7.6)}
+  if(!st.slab)add('roof','r:floor',cold?'Floor finish':hut?'Floor boards':'Waterproof floor and duckboards',cold?0:Math.round(fl*1.1),'sq ft',5);add('roof','r:deck','Porch deck boards',Math.round(s.w*s.porch*1.1),'sq ft',5);
+  for(const o of s.open){if(o.kind==='window')add('open','o:'+o.id,'Window',1,'',Math.round((80+o.w*o.h*42)/10)*10,{o:o.id,w:o.w,h:o.h});else if(o.kind==='door')add('open','o:'+o.id,'Door',1,'',hut?550:900,{o:o.id,w:o.w,h:o.h})}
+  const things={};for(const o of s.open)if(KINDS[o.kind].cost)(things[o.kind]??=[KINDS[o.kind].label,0,0])[1]++,things[o.kind][2]+=KINDS[o.kind].cost;for(const o of s.stuff||[]){const t=things[o.kind]??=[STUFF[o.kind].label,0,0];t[1]++;t[2]+=STUFF[o.kind].cost(o)}
+  for(const k in things){const [n,c,t]=things[k];add('things','t:'+k,n,c,'each',Math.round(t/c))}
+  if(!hut){const v=s.w*s.d*(s.h+(s.roof==='gable'?s.slope*s.w/4:s.slope*s.d/2)),z=v<560?1:v<1000?1.3:1.8;add('things','t:stove'+s.stove,s.stove==='wood'?'Wood stove and chimney':'Electric heater',1,'each',Math.round((s.stove==='wood'?2400:1100)*z/50)*50);add('things','t:bench','Built-in benches',s.tiers,'each',280)}
+  const sub=rows.reduce((a,x)=>a+x.q*x.guess,0);add('other','x:bits','Screws, nails, tape and trim',1,'',Math.round(sub*.06/10)*10);add('other','x:fees','Permit, delivery and tool rental',1,'',0);add('other','x:help','Paid help',1,'',0);
+  const out={rows,total:Math.round(rows.reduce((a,x)=>a+x.total,0)/10)*10};costMemo.set(key,out);return out;
+}
 function derived(s){
   const st=struct(s),beam=st.ridge?.d||0;
   const ridge=s.roof==='gable'?s.slope*s.w/4:s.slope*s.d/2, vol=s.w*s.d*(s.h+ridge);
-  const glass=s.open.reduce((a,o)=>a+(o.kind==='window'?o.w*o.h:o.kind==='door'?4:0),0),extra=s.open.reduce((a,o)=>a+(KINDS[o.kind].cost||0),0)+600*Math.max(0,s.open.filter(o=>o.kind==='door').length-1)+(s.stuff||[]).reduce((a,o)=>a+STUFF[o.kind].cost(o),0);
-  const wallA=2*(s.w+s.d)*s.h, asm=asmOf(s), hut=!isSauna(s),light=s.open.reduce((a,o)=>a+(o.kind==='window'?o.w*o.h:0),0)/(s.w*s.d),out=s.open.some(o=>o.kind==='window'&&o.w>=2.5&&o.h>=3&&o.v<=3.6),seats=(hut?0:Math.floor((benchOf(s).w+.35)/2)*s.tiers)+(s.stuff||[]).reduce((a,o)=>a+(o.kind==='seat'&&o.at==='i'?Math.floor(o.w/2):0),0), stove=vol<560?'small':vol<1000?'medium':'large';
-  const cost=Math.round(((hut?2500:3800)+st.K.cost(st)-1200+roofExtra(st)+wallA*(costOf(asm)-costOf(DEF))+extra+s.w*s.d*70+wallA*14+glass*80+s.w*s.porch*45+(hut?0:s.stove==='wood'?2400:1700)*({small:1,medium:1.3,large:1.8})[stove])/100)*100;
-  const rafter=st.rafter,worst=Math.max(st.use,st.rr,st.ridge?.r||0,st.mid?.r||0,st.post?.r||0,...Object.values(st.heads).map(h=>h.r)),hurt=[...checkFound(s),...checkFrame(s)].some(f=>f.bad);
-  return {rafter,legs:hut?0:benchOf(s).legs,st,worst,hurt,beam,vol,glass,seats,stove,cost,ratio:glass/wallA,
-    strong:clamp((hurt?40-20*Math.max(0,worst-1):100-25*worst)-(asm.some(l=>l[0]==='sheath')?0:35),12,98),
-    day:light,way:out,comfy:hut?clamp(22+Math.min(1,light/(useOf(s)==='shed'?.03:.08))*52+(s.h>=7?16:0)+(s.w*s.d>=70?8:0)-(useOf(s)==='cabin'&&!out?20:0),10,98):clamp(98-Math.max(0,glass/wallA-.08)*170-Math.max(0,s.h-7)*9-Math.max(0,4-seats)*10-(s.tiers<2?14:0)+clamp((rOf(asm)-rOf(DEF))*.6,-12,8),10,98)};
+  const hut=!isSauna(s),light=s.open.reduce((a,o)=>a+(o.kind==='window'?o.w*o.h:0),0)/(s.w*s.d),out=s.open.some(o=>o.kind==='window'&&o.w>=2.5&&o.h>=3&&o.v<=3.6),seats=(hut?0:Math.floor((benchOf(s).w+.35)/2)*s.tiers)+(s.stuff||[]).reduce((a,o)=>a+(o.kind==='seat'&&o.at==='i'?Math.floor(o.w/2):0),0),stove=vol<560?'small':vol<1000?'medium':'large';
+  // cost and warnings take work, so they are only figured out when somebody asks
+  return {rafter:st.rafter,legs:hut?0:benchOf(s).legs,st,beam,vol,seats,stove,day:light,way:out,get worst(){return loads(s)[0].r},get hurt(){return [...checkFound(s),...checkFrame(s)].some(f=>f.bad)},get cost(){return costs(s).total}};
 }
-const budget=()=>USES[useOf(S)].budget, usd=n=>'$'+n.toLocaleString('en-US');
+const budget=()=>S.budget??USES[useOf(S)].budget, usd=n=>'$'+n.toLocaleString('en-US');
 
 /* ---------- scene ---------- */
 const canvas=$('view'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -905,6 +974,7 @@ function build(s){
   if(!shooting&&snap&&!bones){const k=adding||cur()?.kind;if(KINDS[k])studLines(s,H);else if(k==='drain')for(let x=-s.w/2;x<=s.w/2+.01;x+=STUD){const q=box(house,studM,.125,.02,s.d-2*T,clamp(x,-s.w/2+T,s.w/2-T),FLOOR+.04,0);q.castShadow=q.receiveShadow=false}}
   if(cut)drawCut(s,H,{z0,run});clip();
   if(!shooting){cut?cutHandle(s):adding||iso||handles(s);iso||outline()}
+  {const was=loadOn;loadOn=pane==='load'&&!shooting&&!cut&&!iso&&!peeled&&!inside&&!adding&&!bones;if(!loadOn&&!shooting)leaveLoad();if(loadOn){drawLoads(s,H);$('tags').hidden=false}else if(was&&!peeled){$('tags').replaceChildren();$('tags').hidden=true}}
   scene.add(house);growers=[];if(iso&&!shooting)isolate(s);else if(s.step==='roof'&&!shooting&&!cut&&!peeled){iso={kind:'roof'};growers=growersFor(s);iso=null;arrows(1)}house.updateMatrixWorld(true);dirty=true;
 }
 // Looking inside, the walls between you and the room fade so you can see the floor.
@@ -1162,7 +1232,7 @@ function along(h){ // how far along the arrow's line the pointer is
 }
 function setIso(part){
   if(part&&!RESIZE[part.kind])return {ok:false,msg:part.kind==='stove'?'I choose the stove size to match the room, so it heats up right.':`The ${ALL[part.kind]?.name||'part'} only comes in one size.`};
-  if(part&&peeled)setPeeled(false);if(part&&cut)setCut(null);if(part&&inside)setInside(false);if(adding)stopAdd();iso=part?{...part}:null;if(part)sel={...part};
+  if(part)leaveLoad();if(part&&peeled)setPeeled(false);if(part&&cut)setCut(null);if(part&&inside)setInside(false);if(adding)stopAdd();iso=part?{...part}:null;if(part)sel={...part};
   $('tools').hidden=!!iso;$('isobar').hidden=!iso;controls.minDistance=iso?6:14;
   if(iso){
     const o=cur(),wall=o?.wall||iso.wall,c=new THREE.Vector3(0,3.5,0);let a=.5,d=iso.kind==='bench'?16:20;
@@ -1233,7 +1303,7 @@ const stoops=(g,w,u,z0)=>{const n=Math.max(1,Math.round(FLOOR/.6)-1);for(let i=1
 const sliceP=(pts,k,v)=>{let lo=1e9,hi=-1e9;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];if((p[k]-v)*(q[k]-v)<=0&&p[k]!==q[k]){const o=p[1-k]+(q[1-k]-p[1-k])*(v-p[k])/(q[k]-p[k]);lo=Math.min(lo,o);hi=Math.max(hi,o)}});return hi>lo?[lo,hi]:null};
 
 /* what each piece does, for someone who has never built one */
-const WHY={'Bottom plate':'It lies flat on the floor, and every stud stands on it. It gets cut out at the door.','Top plate':'Two boards lie flat along the top of the studs. They tie the walls together and hold up the rafters.',Stud:'It stands up and carries the roof down to the floor.','Corner stud':'An extra stud at the corner, so the inside boards have something to nail to.','King stud':'A full-height stud beside an opening.','Jack stud':'A shorter stud that holds up the header.',Header:'A beam over the opening. It carries the roof across the gap.','Flat header':'This wall does not hold up the roof here, so a board lying flat is enough.','Rough sill':'It holds the window up from below.','Cripple stud':'A short stud above or below an opening. It keeps the 16 inch rhythm going.','Middle beam':'It holds the rafters up halfway, so each one only has to reach half as far.','Middle post':'It carries the roof beam down to its own spot on the foundation.','Post block':'Short blocks that fill the floor under a post, so the weight goes straight down.','Beam post':'A stack of studs in the wall that holds one end of the middle beam.','Ridge post':'A stack of studs that carries the roof beam down to the floor.','Ridge beam':'It holds up the top of every rafter, so the walls do not get pushed outward.',Rafter:'It carries the snow. The notch, called a birdsmouth, sits on the wall.','Fly rafter':'The outside rafter that makes the roof stick out past the wall.','Overhang block':'Holds the outside rafter to the next one.','Porch post':'Holds up the porch roof.','Porch beam':'Holds up the rafters over the porch.','Porch cross beam':'Ties the porch posts together and holds up the post in the middle.','King post':'Carries the end of the roof beam.',Joist:'Holds up the floor.','Side joist':'Doubled up, because the side wall stands on it.','Rim joist':'Closes off the ends of the joists.','Porch joist':'Holds up the porch floor. Treated, because it gets wet.','Porch rim':'Closes off the ends of the porch joists.','Floor beam':'Carries the joists from support to support.',Skid:'A big treated timber that lies on the gravel.','Timber post':'A thick post that holds up the roof. The studs between are only there for the siding and wool.','Timber beam':'Lies on top of the posts and holds up the rafters.','Knee brace':'A diagonal piece that keeps the frame from leaning.','Infill stud':'It only holds the siding and wool. Notch it around the braces.'};
+const WHY={'Bottom plate':'It lies flat on the floor, and every stud stands on it. It gets cut out at the door.','Top plate':'Two boards lie flat along the top of the studs. They tie the walls together and hold up the rafters.',Stud:'It stands up and carries the roof down to the floor.','Corner stud':'An extra stud at the corner, so the inside boards have something to nail to.','King stud':'A full-height stud beside an opening. Wide openings get more than one, because they catch more wind.','Jack stud':'A shorter stud that holds up the header.',Header:'A beam over the opening. It carries the roof across the gap.','Flat header':'This wall does not hold up the roof here, so a board lying flat is enough.','Rough sill':'It holds the window up from below.','Cripple stud':'A short stud above or below an opening. It keeps the 16 inch rhythm going.','Middle beam':'It holds the rafters up halfway, so each one only has to reach half as far.','Middle post':'It carries the roof beam down to its own spot on the foundation.','Post block':'Short blocks that fill the floor under a post, so the weight goes straight down.','Beam post':'A stack of studs in the wall that holds one end of the middle beam.','Ridge post':'A stack of studs that carries the roof beam down to the floor.','Ridge beam':'It holds up the top of every rafter, so the walls do not get pushed outward.',Rafter:'It carries the snow. The notch, called a birdsmouth, sits on the wall.','Fly rafter':'The outside rafter that makes the roof stick out past the wall.','Overhang block':'Holds the outside rafter to the next one.','Porch post':'Holds up the porch roof.','Porch beam':'Holds up the rafters over the porch.','Porch cross beam':'Ties the porch posts together and holds up the post in the middle.','King post':'Carries the end of the roof beam.',Joist:'Holds up the floor.','Side joist':'Doubled up, because the side wall stands on it.','Rim joist':'Closes off the ends of the joists.','Porch joist':'Holds up the porch floor. Treated, because it gets wet.','Porch rim':'Closes off the ends of the porch joists.','Floor beam':'Carries the joists from support to support.',Skid:'A big treated timber that lies on the gravel.','Timber post':'A thick post that holds up the roof. The studs between are only there for the siding and wool.','Timber beam':'Lies on top of the posts and holds up the rafters.','Knee brace':'A diagonal piece that keeps the frame from leaning.','Infill stud':'It only holds the siding and wool. Notch it around the braces.'};
 const GRP={roof:'Roof',walls:'Walls',porch:'Porch',floor:'Floor',base:'Beams under the floor'},showG={roof:1,walls:1,porch:1,floor:1,base:1};
 function label(t,at,cls='lab'){const e=document.createElement('b');e.textContent=t;e.className=cls;e.at=at;$('tags').append(e)}
 const glow=(k,parent)=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(k.geometry,30),line);e.position.copy(k.position);e.renderOrder=9;parent.add(e)};
@@ -1269,8 +1339,8 @@ const num=n=>(Math.round(n/50)*50).toLocaleString('en-US');
 const setFound=o=>change(s=>{s.found=o.type?{type:o.type}:{...foundOf(s),...o}},s=>o.type?`${FD[o.type].n}. ${FD[o.type].d}`:o.size!=null?`${FD[foundOf(s).type].size}: ${FD[foundOf(s).type].sizes[foundOf(s).size].n}.`:o.more!=null?`Now there ${struct(s).sup.length===1?'is':'are'} ${struct(s).sup.length} spots holding it up.`:`The piers go ${struct(s).depth} feet deep now.`);
 const setSite=o=>putSite(o,o.snow?`Planning for ${o.snow} pounds of snow on each square foot of ground.`:o.frost?`Planning for ground that freezes ${o.frost} feet deep.`:`${SOIL[o.soil].p||`Planning for ${SOIL[o.soil].w}.`} Each square foot can hold about ${SOIL[o.soil].q.toLocaleString('en-US')} pounds.`);
 const setFrame=k=>change(s=>{const a=copy(asmOf(s));a.find(l=>l[0]==='frame')[1]=k;s.asm=a},P.frame.list[k].n+'. '+P.frame.list[k].d);
-const setOc=n=>change(s=>{s.oc=n},n>16?'Boards 24 inches apart. Less wood and more wool, but each board works harder.':'Boards 16 inches apart. Most builders do this.');
-const setRaft=k=>change(s=>{if(k==='wood')delete s.raft;else s.raft=k;keepUp(s)},`${RAFT[k].n}. ${RAFT[k].d}`);
+const setOc=n=>change(s=>{s.roc=s.roc||s.oc||16;s.oc=n;keepUp(s)},n<16?'Studs and floor boards 12 inches apart. Stronger, with more wood.':n>16?'Studs and floor boards 24 inches apart. Less wood and more wool, but each board works harder.':'Studs and floor boards 16 inches apart. Most builders do this.');
+const setRaft=k=>change(s=>{if(k==='wood')delete s.raft;else s.raft=k;delete s.rd;keepUp(s)},`${RAFT[k].n}. ${RAFT[k].d}`);
 const setMid=on=>change(s=>{if(on)s.mid=1;else delete s.mid;delete s.posts;keepUp(s)},s=>!on?'I took the middle support out.':s.roof==='gable'?'A post stands in the middle of the room now and holds up the roof beam.':`A beam runs across the middle now. ${struct(s).mid.posts.length?`${struct(s).mid.posts.length===1?'One post holds':struct(s).mid.posts.length+' posts hold'} it up inside.`:'It reaches from wall to wall, so there is no post inside.'}`);
 const setPosts=n=>change(s=>{if(n==null)delete s.posts;else s.posts=n;keepUp(s)},n==null?'I pick the posts now.':n?`${n} post${n>1?'s':''} under the middle beam.`:'No posts. The beam has to reach from wall to wall.');
 const choose=(title,opts,on,go)=>{const d=el('div','asec');d.append(el('h2','',title));const r=el('div','row');for(const [k,t] of opts){const b=pb(t,()=>go(k));b.setAttribute('aria-pressed',k===on);r.append(b)}d.append(r);return d};
@@ -1293,14 +1363,14 @@ function drawFramePanel(){
   const go=el('div','row');go.append(sheetBtn('Cut list','cuts'),sheetBtn('Shopping list','shop'),sheetBtn('Rafter drawing','rafter'),sheetBtn('Wall drawings','walls'));kids.push(go);
   for(const x of checkFrame(S))kids.push(warnBox(x));
   const m=q.mem[layer];if(m){const r=list.find(r=>r.mark===mark[layer]),d=el('div','asec');d.append(el('h2','',`${r.mark}. ${m.n}`),el('p','',WHY[m.n]||''),el('p','',`${m.nom}${m.pt?' treated':''}, ${ftin(m.len)} long. Cut: ${m.cut}. You need ${r.qty}.`));kids.push(d)}
-  kids.push(choose('Kind of frame',[['rock4','2x4 studs'],['rock6','2x6 studs'],['timber','Timber frame']],A,setFrame),choose('Space between boards',[[16,'16 in'],[24,'24 in']],S.oc||16,setOc));
+  kids.push(choose('Kind of frame',[['rock4','2x4 studs'],['rock6','2x6 studs'],['timber','Timber frame']],A,setFrame),choose('Stud and floor spacing',[[12,'12 in'],[16,'16 in'],[24,'24 in']],S.oc||16,setOc),choose('Rafter spacing',[[12,'12 in'],[16,'16 in'],[24,'24 in']],Math.round(q.roc),setRoc));
   const v=el('div','asec');v.append(el('h2','','Show'));const r=el('div','row');for(const k in GRP)if(k!=='porch'||S.porch){const b=el('button','',GRP[k]);b.setAttribute('aria-pressed',!!showG[k]);b.onclick=()=>{showG[k]=!showG[k];refresh()};r.append(b)}v.append(r);kids.push(v);
-  const G=S.roof==='gable',c=el('div','asec'),pct=x=>`${Math.round(x*100)}%`,tryIt=o=>struct({...S,...o});c.append(el('h2','','What holds up the roof'),el('p','',`Snow on the ground: ${q.snow} lb on each square foot. On this roof: ${Math.round(q.sn.side)} lb${q.sn.side>q.sn.all+.5?' on the windy day side':''}. The roof itself: ${Math.round(q.qd)} lb.`),el('p','',`The rafters reach ${ftin(Math.round(q.span*12))}, ${S.oc>16?24:16} in apart.${q.ridge?` The ${G?'roof':'porch'} beam is ${q.ridge.n} ${q.ridge.nom} side by side, at ${pct(q.ridge.r)}.`:''}`));
-  for(const [k,x] of Object.entries(RAFT)){const t=tryIt({raft:k}),b=pb('',()=>k===raftOf(S)?{ok:true,msg:x.d}:setRaft(k),'prod');b.setAttribute('aria-pressed',k===raftOf(S));b.append(el('span','',x.n),el('small','',`${x.d} ${t.rr>1?`Too weak here, ${pct(t.rr)}`:`${t.rname}, working at ${pct(t.rr)}`}`));c.append(b)}kids.push(c);
+  const G=S.roof==='gable',c=el('div','asec'),tryIt=o=>struct({...S,...o});c.append(el('h2','','What holds up the roof'),el('p','',`Snow on the ground: ${q.snow} lb on each square foot. On this roof: ${Math.round(q.sn.side)} lb${q.sn.side>q.sn.all+.5?' on the windy day side':''}. The roof itself: ${Math.round(q.qd)} lb.`),el('p','',`The rafters reach ${ftin(Math.round(q.span*12))}, ${Math.round(q.roc)} in apart.${q.ridge?` The ${G?'roof':'porch'} beam is ${q.ridge.n} ${q.ridge.nom} side by side, at ${pct(q.ridge.r)}.`:''}`));
+  for(const [k,x] of Object.entries(RAFT)){const t=tryIt({raft:k,...(k===raftOf(S)?{}:{rd:undefined})}),b=pb('',()=>k===raftOf(S)?{ok:true,msg:x.d}:setRaft(k),'prod');b.setAttribute('aria-pressed',k===raftOf(S));b.append(el('span','',x.n),el('small','',`${x.d} ${t.rr>1?`Too weak here, ${pct(t.rr)}`:`${t.rname}, working at ${pct(t.rr)}`}`));c.append(b)}kids.push(c);
   const m2=el('div','asec');m2.append(el('h2','','Help in the middle'));for(const on of [0,1]){const t=tryIt({mid:on}),z=t.mid||t.post,b=pb('',()=>!!S.mid===!!on?{ok:true,msg:on?'It is already there.':'Nothing stands inside.'}:setMid(on),'prod');b.setAttribute('aria-pressed',!!S.mid===!!on);
     b.append(el('span','',on?G?'A post under the roof beam':'A beam across the middle':'Nothing'),el('small','',!on?`The room stays open. ${G?`Roof beam ${pct(t.ridge.r)}`:`Rafters ${pct(t.rr)}`}`:G?`${z.nom} post, working at ${pct(z.r)}. Roof beam ${pct(t.ridge.r)}`:`${z.n} ${z.nom} side by side, at ${pct(z.r)}. ${z.posts.length||'No'} post${z.posts.length===1?'':'s'}, ${ftin(Math.floor(z.under*12))} under it`));m2.append(b)}kids.push(m2);
   if(q.mid)kids.push(choose('Posts under the middle beam',[[null,'You pick'],[0,'None'],[1,'1'],[2,'2'],[3,'3']],S.posts??null,setPosts));
-  kids.push(el('small','','Sized for ordinary No. 2 spruce and common LVL with simple math. It leaves out wind, earthquakes, nails, snow sliding from another roof, and how heat weakens wood inside a sauna. Have a pro check it.'));
+  kids.push(el('small','','Sized for ordinary No. 2 spruce and common LVL with simple math. It leaves out earthquakes, nails, wind lifting the roof, snow sliding from another roof, and how heat weakens wood inside a sauna. Have a pro check it.'));
   fillPanel(kids,'frame'+layer);
 }
 function fillPanel(kids,k){const box=$('asm'),top=box.scrollTop,same=box.dataset.for===k||!/^(found|frame)-1$/.test(k)&&box.dataset.for?.slice(0,5)===k.slice(0,5);box.replaceChildren(...kids);box.dataset.for=k;box.scrollTop=same?top:0}
@@ -1355,7 +1425,7 @@ function drawAlert(){
 const VIEWMSG={found:'Here is what holds up your sauna, pulled apart. Tap a piece to see what it does, or pick another kind.',frame:'Here is every piece of wood. Tap one to see its size, or use the slider to pull it apart.'};
 const slicePier=()=>{const q=struct(S),z=q.sup.find(p=>!p.wall)?.z??0;setCut('z');cut.p=z;syncCut();refresh();return {ok:true,msg:'Cut right through the foundation. The gray band is the ground that freezes. The brown below it never does.'}};
 const openView=v=>{setPeeled(v);return {ok:true,msg:VIEWMSG[v]}};
-function setBones(v){bones=v;$('bones').setAttribute('aria-pressed',v);refresh();return {ok:true,msg:v?'You can see the wood frame now. Move a window or the door and watch the studs follow.':'Siding back on.'}}
+function setBones(v){if(v)leaveLoad();bones=v;$('bones').setAttribute('aria-pressed',v);refresh();return {ok:true,msg:v?'You can see the wood frame now. Move a window or the door and watch the studs follow.':'Siding back on.'}}
 function buildTalk(t){
   const has=r=>r.test(t),num=+t.match(/\d+(\.\d+)?/)?.[0],hide=has(/hide|\boff\b|close/);
   if(has(/shopping|materials? list|what (do|should) i (need to )?buy|lumber/))return openSheet('shop');if(has(/cut ?list/))return openSheet('cuts');
@@ -1410,7 +1480,7 @@ function drawPlace(q=''){
   $('placebody').replaceChildren(...kids);fill();
 }
 const drawHome=()=>{const st=siteNow();$('where').textContent=st.place?`${st.place}: ${siteLine(st)}. Change it`:'Where will it go? Pick your town'};
-drawHome();$('where').onclick=()=>openPlace();$('spot').onclick=()=>openPlace();$('placex').onclick=()=>$('place').close();$('place').onclick=e=>{if(e.target===$('place'))$('place').close()};
+drawHome();$('where').onclick=()=>openPlace();$('placex').onclick=()=>$('place').close();$('place').onclick=e=>{if(e.target===$('place'))$('place').close()};
 
 /* ---------- the wall sandwich ---------- */
 const LM={foil:mat('#d5dade',{metalness:.75,roughness:.28,emissive:'#8d979d',emissiveIntensity:.35}),wool:mat('#c9b26a',{roughness:1}),ply:mat('#d3a566'),wrap:mat('#e9eef0',{emissive:'#cfd9dd',emissiveIntensity:.15}),stud:mat('#e0bd85'),strip:mat('#c99a5f'),green:mat('#a3a566')};
@@ -1482,10 +1552,12 @@ function placeTags(){
     for(const q of L)if(!N.includes(q)){const w=q.t.offsetWidth/2;q.x=clamp(q.x,w+8,x1-w-8);q.y=clamp(q.y,y0+60,y1-24)}
     const [i,o]=L.filter(q=>!N.includes(q));if(i&&o&&Math.abs(i.y-o.y)<32&&Math.abs(i.x-o.x)<(i.t.offsetWidth+o.t.offsetWidth)/2+6)(i.y<o.y?i:o).y=Math.max(i.y,o.y)-32;
   }
+  if(loadOn){const f=freeArea();for(const q of L){const w=q.t.offsetWidth;q.x=clamp(q.x-w/2,f.x0+6,f.x1-w-6);q.y=clamp(q.y,f.y0+20,f.y1-20)}
+    L.sort((a,b)=>a.y-b.y).forEach((q,i)=>{for(const p of L.slice(0,i))if(Math.abs(p.y-q.y)<30&&q.x<p.x+p.t.offsetWidth+4&&p.x<q.x+q.t.offsetWidth+4)q.y=p.y+31})}
   for(const q of L){q.t.style.visibility=q.off?'hidden':'';q.t.style.transform=`translate(${q.x}px,${q.y}px)`}
 }
 function setPeeled(v){
-  if(v===true)v='wall';if(v===peeled)return;if(v&&cut)setCut(null);if(v&&iso)setIso(null);if(v&&adding)stopAdd();peeled=v;layer=-1;sel=null;sample.visible=v;for(const i of ['top','tools'])$(i).hidden=v;for(const i of ['peel','tags','asm'])$(i).hidden=!v;$('app').classList.toggle('wall',!!v);$('asm').scrollTop=0;
+  if(v===true)v='wall';if(v===peeled)return;if(v)leaveLoad();if(v&&cut)setCut(null);if(v&&iso)setIso(null);if(v&&adding)stopAdd();peeled=v;layer=-1;sel=null;sample.visible=v;for(const i of ['top','tools'])$(i).hidden=v;for(const i of ['peel','tags','asm'])$(i).hidden=!v;$('app').classList.toggle('wall',!!v);$('asm').scrollTop=0;
   if(v)$('gap').value={wall:60,found:45,frame:0}[v];
   if(v&&v!=='wall'){const n=innerWidth<innerHeight,q=struct(S),R=Math.max(S.w,S.d+S.porch)+3,H=v==='found'?q.depth+3+foundParts(S).length*.9:S.h+S.slope*(S.roof==='gable'?S.w/2:S.d+S.porch)+3,F=v==='found',d=Math.max(R*1.75,H*(F?2.3:1.7))*(n?1.9:1)+(F?14:9),x=n?0:d*.13,y=H*(n?F?.35:.75:F?.2:.3),cz=S.porch/3;controls.target.set(x*.8,y,cz-x*.5);camera.position.set(x*.8+d*.55,y+d*(F?.3:.24),cz-x*.5+d*.8);controls.update()}
   else if(v){const n=innerWidth<innerHeight,d=n?37:23;const sx=n?0:innerWidth>900?2.6:1.5,sy=n?4.6:2.6;controls.target.set(sx,sy,0);camera.position.set(sx-d*.5,d*.2+sy,d*.84);controls.update()}else frame();
@@ -1647,7 +1719,7 @@ function up(e){
     reply(what+notes(gesture,S));refresh();if(d.part.kind==='handle'&&!bare(S))backUp();
   }
 }
-canvas.addEventListener('dblclick',e=>{cast(e);const p=S.step==='shape'||bare(S)?null:pick();if(!iso&&!cut&&!peeled&&!adding&&p&&p.kind!=='handle'&&p.kind!=='grow'&&p.kind!=='cut')act(setIso(p))});
+canvas.addEventListener('dblclick',e=>{cast(e);const p=S.step==='shape'||bare(S)?null:pick();if(!iso&&!cut&&!peeled&&!adding&&p&&p.kind!=='handle'&&p.kind!=='grow'&&p.kind!=='cut'&&p.kind!=='mem')act(setIso(p))});
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 const far=s=>Math.max(s.w,s.d+s.porch,(s.h+s.slope*(s.roof==='gable'?s.w/2:s.d))*.8,9)*(innerWidth<innerHeight?5.1:2.75)+9;
 function backUp(){ // a bigger sauna needs a camera that is farther away
@@ -1660,7 +1732,14 @@ function frame(s=S){
   controls.target.set(0,narrow?(HUT||S.step?-1.5:2):HUT||S.step?.4:2.2,0);camera.position.set(d*.52,d*.3+2,d*.82);controls.update();dirty=true;
 }
 function size(){renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();dirty=true}
-addEventListener('resize',size);
+addEventListener('resize',()=>{size();shiftView()});
+// The part of the screen that no panel covers. While a drop-down is open the picture moves over to stay in it.
+function freeArea(){const g=$('gauges').getBoundingClientRect(),d=$('dock').getBoundingClientRect(),wide=innerWidth>700;return wide?{x0:0,x1:g.left,y0:0,y1:d.top}:{x0:0,x1:innerWidth,y0:g.bottom,y1:d.top}}
+function shiftView(){
+  const on=pane&&!tiny&&!bare(S)&&!peeled&&!iso&&!cut,W=innerWidth,H=innerHeight;$('app').classList.toggle('drop',!!on);$('app').classList.toggle('loads',!!on&&pane==='load');
+  if(on){const f=freeArea(),wide=W>700,k=wide?1:clamp(H*.4/Math.max(90,f.y1-f.y0),1,2.2),w=W*k,h=H*k,cy=wide?H/2:(f.y0+f.y1)/2+(f.y1-f.y0)*.04;camera.setViewOffset(W,H,W/2-(f.x0+f.x1)/2*k,H*(wide?.5:.44)-cy*k,w,h)}else if(camera.view?.enabled)camera.clearViewOffset();
+  dirty=true;
+}
 
 /* ---------- changing the design ---------- */
 function scaleOpen(a,b){for(const o of b.open){const k=len(b,o.wall)/len(a,o.wall);if(k!==1){o.u=Math.round(o.u*k*12)/12;if(snap){const u=snapU(b,o);if(fits(b,{...o,u}))o.u=u}}}}
@@ -1670,10 +1749,10 @@ function notes(a,b){
   if(p.beam&&q.beam){const x=p.st.ridge,y=q.st.ridge;if(x.nom!==y.nom||x.n!==y.n)n.push(y.d*y.b*(y.lvl?2:1)>x.d*x.b*(x.lvl?2:1)?`I made the ${b.roof==='gable'?'roof':'porch'} beam stronger, ${y.n} ${y.nom} side by side, so it can hold the snow.`:`The ${b.roof==='gable'?'roof':'porch'} beam can be slimmer now, ${y.n} ${y.nom}.`)}
   if(p.st.F.type===q.st.F.type){if(q.st.F.type==='pier'&&q.st.depth!==p.st.depth&&!q.st.F.deep)n.push(`The piers go ${q.st.depth} feet deep now, to stay below the frost.`);else if(q.st.K.floor==='wood'&&q.st.sup.length!==p.st.sup.length&&q.st.F.more===p.st.F.more)n.push(`The foundation has ${q.st.sup.length} ${q.st.F.type==='skid'?'skids':q.st.F.type==='pier'?'piers':q.st.F.type==='block'?'blocks':'piles'} now, ${p.st.sup.length} before.`)}
   if(p.st.mid&&q.st.mid&&p.st.mid.posts.length!==q.st.mid.posts.length&&a.posts===b.posts)n.push(`The middle beam stands on ${q.st.mid.posts.length||'no'} post${q.st.mid.posts.length===1?'':'s'} now, ${p.st.mid.posts.length} before.`);
-  {const x=p.st.F,y=q.st.F;if(x.type===y.type&&(a.mid!==b.mid||a.raft!==b.raft||a.posts!==b.posts||a.oc!==b.oc||a.roof!==b.roof)&&(x.size!==y.size||x.more!==y.more))n.push(`The weight lands in new places, so I ${[y.size!==x.size?`made the ${y.type==='pier'?'pier bases':'foundation'} bigger`:'',y.more>x.more?`added ${y.more-x.more} ${q.st.K.more.replace(/^(\w+)/,y.more-x.more>1?'$1s':'$1')}`:''].filter(Boolean).join(' and ')}.`)}
+  {const x=p.st.F,y=q.st.F;if(x.type===y.type&&(a.mid!==b.mid||a.raft!==b.raft||a.posts!==b.posts||a.oc!==b.oc||a.roc!==b.roc||a.rd!==b.rd||a.site!==b.site||a.roof!==b.roof)&&(x.size!==y.size||x.more!==y.more))n.push(`The weight lands in new places, so I ${[y.size!==x.size?`made the ${y.type==='pier'?'pier bases':'foundation'} bigger`:'',y.more>x.more?`added ${y.more-x.more} ${q.st.K.more.replace(/^(\w+)/,y.more-x.more>1?'$1s':'$1')}`:''].filter(Boolean).join(' and ')}.`)}
   if(q.st.tim!==p.st.tim)n.push(q.st.tim?'The studs in between only carry the siding and wool now.':'The studs hold up the roof again.');
   if(p.st.RK!==q.st.RK)n.push(`The rafters are ${q.st.rword} now.`);
-  else if(q.rafter!==p.rafter)n.push(q.rafter>p.rafter?`I made the rafters deeper, ${inch(p.rafter)} to ${inch(q.rafter)} in, so the roof can hold the snow.`:`The rafters can be slimmer now, ${inch(q.rafter)} in.`);
+  else if(q.rafter!==p.rafter&&a.rd===b.rd)n.push(q.rafter>p.rafter?`I made the rafters deeper, ${inch(p.rafter)} to ${inch(q.rafter)} in, so the roof can hold the snow.`:`The rafters can be slimmer now, ${inch(q.rafter)} in.`);
   for(const o of b.open){const was=a.open.find(q=>q.id===o.id);if(!was||!KINDS[o.kind].hole)continue;const x=p.st.heads[o.id],y=q.st.heads[o.id];if(!x||!y)continue;if(y.d*y.n>x.d*x.n)n.push(`I put a stronger beam over the ${o.kind}, ${y.n} ${y.nom}, to carry the roof across the gap.`)}
   if(p.legs&&q.legs>p.legs)n.push(`I added a bench leg so it won't sag. It has ${q.legs} now.`);
   for(const o of b.stuff||[]){const was=(a.stuff||[]).find(q=>q.id===o.id);if(!was)continue;
@@ -1681,7 +1760,7 @@ function notes(a,b){
     if(o.kind==='seat'&&legsOf(o)>legsOf(was))n.push('I added more legs so the bench won\'t sag.')}
   {const x=thickOf(asmOf(b))-thickOf(asmOf(a));if(Math.abs(x)>.2)n.push(`The walls are ${fmt(Math.abs(x)/12)} ${x>0?'thicker now, so the room is a little smaller and the window frames are deeper':'thinner now, so the room is a little bigger'}.`)}
   if(!HUT&&q.stove!==p.stove)n.push(`I picked a ${q.stove} stove so it heats up right.`);
-  if(q.cost>budget()&&p.cost<=budget())n.push(`That goes over the budget.`);
+  if(q.cost>(b.budget??USES[useOf(b)].budget)&&p.cost<=(a.budget??USES[useOf(a)].budget))n.push(`That goes over the budget.`);
   {const had=alarms(a).filter(f=>f.bad).map(f=>f.title),x=alarms(b).find(f=>f.bad&&!had.includes(f.title));if(x)n.push(`Warning: ${x.title.toLowerCase()}. ${x.text}`)}
   return n.length?' '+n.join(' '):'';
 }
@@ -1789,7 +1868,8 @@ function hear(t){
   if(cut&&!has(/bigg|small/)&&has(/\bdone\b|close|stop/)){setCut(null);return {ok:true,msg:'All back together.'}}
   if(HUT&&num&&has(/people|friends|kids|person|family|adults/))return {ok:false,msg:'Tell me a size instead, like "16 feet wide".'};
   if(num&&has(/people|friends|kids|person|family|adults|fit|seat/)){return change(s=>{const n=Math.round(+num);s.tiers=n>2?2:s.tiers;s.w=clamp(2*Math.ceil(n/s.tiers)+1,6,16)},s=>`${derived(s).seats} people can sit in here now.`+(derived(s).seats<+num?' That is the most this test can do.':''),true)}
-  if(has(/how much|cost\?|price/))return {ok:true,msg:`About ${usd(derived(S).cost)} in pretend money. The budget is ${usd(budget())}.`};
+  if(has(/how much|cost\b|price|budget/)&&!has(/under budget|save/)){const m=t.replace(/,/g,'').match(/budget (?:is|of|to|at)?\s*\$?(\d{3,6})/);if(m)return change(s=>{s.budget=+m[1]},`The budget is ${usd(+m[1])} now.`);setPane('cost');return {ok:true,msg:`About ${usd(derived(S).cost)}, from my price guesses. The budget is ${usd(budget())}.`}}
+  if(has(/how strong|strength|will it (hold|stand)|load|stress/)){setPane('load');return {ok:true,msg:`The hardest-working part is at ${pct(loads(S)[0].r)} of what it can take.`}}
   if(has(/cheap|less money|save money|too expensive|under budget/))return change(s=>{if(s.porch)s.porch=Math.max(0,s.porch-2);else{s.w=Math.max(6,s.w-1);s.d=Math.max(6,s.d-1)}},s=>`I trimmed it a little. Now it's about ${usd(derived(s).cost)}.`,true);
   if(has(/warm|cozy|cozi|cosy|cosi|hotter/)&&!has(/stove/)){return change(s=>{s.h=Math.max(6.5,s.h-.5);s.tiers=2;const o=s.open.filter(o=>o.kind==='window').sort((a,b)=>b.w*b.h-a.w*a.h)[0];if(o){o.w=Math.max(1.5,o.w-1);o.h=Math.max(1.5,o.h-1)}},'Cozier: lower walls, a smaller window and two benches.')}
   if(HUT&&has(/stove|heater|fireplace|chimney/)&&!has(/window|door|wall|roof/))return {ok:false,msg:"I can't add a stove to this one yet. That's only in the sauna for now."};
@@ -1875,7 +1955,7 @@ function putOnFloor(s,o,q,far){
   if(Math.hypot(want.x-o.x,want.z-o.z)>2)far.push(`The ${K.name} only fit at x ${r2(o.x)}, z ${r2(o.z)}`);
 }
 const OPS={ // each one returns {ok,msg}. far collects what landed somewhere else than Claude asked
-  new(q){const use=USES[q.use]?q.use:'other',n=copy(BLANK),called=cleanName(q.name);delete n.step;n.use=use;if(called&&called!==USES[use].n)n.called=called;n.site=site(S);
+  new(q){const use=USES[q.use]?q.use:'other',n=copy(BLANK),called=cleanName(q.name);delete n.step;n.use=use;if(called&&called!==USES[use].n)n.called=called;n.site=site(S);if(S.prices){const p={};for(const k in S.prices)if(!/^o:/.test(k))p[k]=S.prices[k];n.prices=p}if(S.budget!=null)n.budget=S.budget;
     const [w,d]=USES[use].sizes[1],M=maxOf(n);n.w=numIn(q.w,6,M)||w;n.d=numIn(q.d,6,M)||d;n.h=numIn(q.h,6.5,10)||(use==='sauna'?7:8);n.porch=numIn(q.porch,0,8)||0;
     if(q.roof==='shed'){n.roof='shed';n.slope=.3}n.slope=numIn(q.slope,...(n.roof==='gable'?[.4,1.8]:[.15,.6]))||n.slope;if(Object.hasOwn(ROOF,q.roof_color))n.roofC=q.roof_color;if(Object.hasOwn(SIDING,q.siding_color))n.siding=q.siding_color;
     if(!tidy(n)){tidy(S);return {ok:false,msg:"That building didn't work out."}}fitFound(n);S=n;sel=null;inside=false;return {ok:true,msg:''}},
@@ -1893,19 +1973,22 @@ const OPS={ // each one returns {ok,msg}. far collects what landed somewhere els
   stove:q=>!isSauna(S)?{ok:false,msg:'Stoves only work in the sauna for now.'}:q.kind==='wood'||q.kind==='electric'?change(s=>{s.stove=q.kind},''):{ok:false,msg:'The stove can be wood or electric.'},
   layer(q){const t=q.layer,k=q.product;if(!Object.hasOwn(P,t))return {ok:false,msg:`There is no wall layer called ${nm(t)}.`};if(k!=null&&!Object.hasOwn(P[t].list,k))return {ok:false,msg:`${nm(k)} is not a ${P[t].name.toLowerCase()} product.`};if(k==null&&FIXED[t])return {ok:false,msg:FIXED[t]};
     return change(s=>{const a=copy(asmOf(s)),i=a.findIndex(l=>l[0]===t);if(k==null){if(i>=0)a.splice(i,1)}else if(i<0)a.splice(slotFor(a,t),0,[t,k]);else{const was=a[i][1];a[i][1]=k;follow(a,t,was)}s.asm=a},'')},
-  rafters:q=>Object.hasOwn(RAFT,q.kind)?setRaft(q.kind):{ok:false,msg:`I don't have ${nm(q.kind)} rafters.`},
+  rafters(q){if(q.kind!=null&&!Object.hasOwn(RAFT,q.kind))return {ok:false,msg:`I don't have ${nm(q.kind)} rafters.`};if(q.inches!=null&&![12,16,24].includes(+q.inches))return {ok:false,msg:'Rafters go 12, 16 or 24 inches apart.'};
+    return change(s=>{if(q.kind&&q.kind!==raftOf(s)){if(q.kind==='wood')delete s.raft;else s.raft=q.kind;delete s.rd}if(q.size==='auto')delete s.rd;else if(q.size!=null){const m=String(q.size).match(/^2x(\d+)$/),d=RAFT[raftOf(s)].ds.find(d=>m&&raftOf(s)!=='lvl'?Math.ceil(d)===+m[1]:Math.abs(d-parseFloat(q.size))<.2);if(!d)return `There is no ${nm(String(q.size))} rafter of that kind.`;s.rd=d}if(q.inches!=null)s.roc=+q.inches;keepUp(s)},'')},
+  price:q=>{const x=costs(S).rows.find(x=>x.k===q.item);if(!x)return {ok:false,msg:`There is no cost line called ${nm(q.item)}.`};const o={},p=numIn(q.each,0,1e5),h=numIn(q.have,0,1e5);if(p!=null)o.p=p;if(h!=null&&!x.o)o.have=h||null;return setPrice(x.k,o,'')},
+  budget:q=>{const v=numIn(q.amount,0,1e6);return v==null?{ok:false,msg:'The budget needs a number.'}:change(s=>{s.budget=v},'')},
   middle:q=>change(s=>{if(q.on===false){delete s.mid;delete s.posts}else{s.mid=1;const n=numIn(q.posts,0,3);if(n==null)delete s.posts;else s.posts=Math.round(n)}keepUp(s)},''),
-  spacing:q=>+q.inches===16||+q.inches===24?change(s=>{s.oc=+q.inches},''):{ok:false,msg:'Boards go 16 or 24 inches apart.'},
+  spacing:q=>[12,16,24].includes(+q.inches)?change(s=>{s.roc=s.roc||s.oc||16;s.oc=+q.inches;keepUp(s)},''):{ok:false,msg:'Studs go 12, 16 or 24 inches apart.'},
   foundation(q){if(q.type!=null&&!Object.hasOwn(FD,q.type))return {ok:false,msg:`I don't know the foundation "${nm(q.type)}".`};return change(s=>{const type=q.type||foundOf(s).type,z=numIn(q.size,0,FD[type].sizes.length-1),m=numIn(q.more,0,6);s.found={type};if(z==null&&m==null)fitFound(s);else{s.found.more=FD[type].more?Math.round(m||0):0;if(z!=null)s.found.size=Math.round(z)}},'')},
   site(q){const o={};if(q.town){const k=townKey(String(q.town).slice(0,60)),l=findTowns(k,9),t=l[0];if(!t||!k.startsWith(t.key))return {ok:false,msg:`I don't have ${nm(q.town)} on my town list.`};if(l.filter(x=>x.key===t.key).length>1)return {ok:false,msg:`There is more than one ${t.n}. Ask which state.`};Object.assign(o,siteFor(t))}
-    const s=numIn(q.snow,20,150),f=numIn(q.frost,1,8);if(s)o.snow=s;if(f)o.frost=f;if(Object.hasOwn(SOIL,q.soil))o.soil=q.soil;if(Object.hasOwn(TREES,q.trees))o.trees=q.trees;return putSite(o,'')},
+    const s=numIn(q.snow,20,150),f=numIn(q.frost,1,8),wd=numIn(q.wind,90,200);if(s)o.snow=s;if(f)o.frost=f;if(wd)o.wind=wd;if(Object.hasOwn(SOIL,q.soil))o.soil=q.soil;if(Object.hasOwn(TREES,q.trees))o.trees=q.trees;return putSite(o,'')},
   fix(){let n=0;for(let i=0;i<8;i++){const f=badNow(S).find(f=>f.fix);if(!f)break;const w=checkWall(asmOf(S)).some(c=>c.title===f.title);const r=w?change(s=>{const a=copy(asmOf(s));f.fix(a);s.asm=a},''):change(f.fix,'',true);if(!r.ok)return r;n++}return {ok:true,msg:n?'':'Nothing needed fixing.'}},
   undo(q){const n=Math.round(numIn(q.steps,1,20)||1);if(past.length<n)return {ok:false,msg:"That's as far back as I can go."};S=copy(past[past.length-n]);sel=null;return {ok:true,msg:''}}
 };
 const VIEWS={
   outside(q){if(peeled)setPeeled(false);if(cut)setCut(null);if(iso)setIso(null);if(inside)setInside(false);if(WALLS.includes(q.wall))look(q.wall)},inside:()=>{if(!inside)setInside(true)},night:()=>setNight(true),day:()=>setNight(false),
   wall_layers:showLayers,roof_layers:()=>closeUp('roof'),floor_layers:()=>closeUp('floor'),frame:()=>openView('frame'),foundation:()=>openView('found'),slice:()=>setCut('x'),floor_plan:()=>setCut('y'),
-  cut_list:()=>openSheet('cuts'),shopping_list:()=>openSheet('shop'),rafter_drawing:()=>openSheet('rafter'),wall_drawings:()=>openSheet('walls')};
+  strength:()=>setPane('load'),cost:()=>setPane('cost'),site:()=>setPane('site'),cut_list:()=>openSheet('cuts'),shopping_list:()=>openSheet('shop'),rafter_drawing:()=>openSheet('rafter'),wall_drawings:()=>openSheet('walls')};
 // Make Claude's changes. All of them together are one Undo. prev joins a second try onto the first.
 function carryOut(ops,prev){
   const start=prev||{base:copy(S),past:past.slice(),future,fresh:false},fails=[],far=[],had=badNow(start.base).map(f=>f.title),views=[];if(adding)stopAdd();sel=sel?.id&&!cur()?null:sel;
@@ -1929,14 +2012,14 @@ function carryOut(ops,prev){
   return {start,after:JSON.stringify(S),fails,far,bad,doorless,changed};
 }
 function tellDesign(){ // the design, small enough to read
-  const st=site(S),base={use:useOf(S),name:nameOf(S),site:{town:st.place||null,snow:st.snow,frost:st.frost,soil:st.soil,trees:st.trees}};if(bare(S))return {no_building_yet:true,...base,...(S.drawn?{w:S.w,d:S.d}:{})};
+  const st=site(S),base={use:useOf(S),name:nameOf(S),site:{town:st.place||null,snow:st.snow,frost:st.frost,soil:st.soil,trees:st.trees,wind:st.wind}};if(bare(S))return {no_building_yet:true,...base,...(S.drawn?{w:S.w,d:S.d}:{})};
   const D=derived(S),F=foundOf(S),B=benchOf(S),pk=S.slope*(S.roof==='gable'?S.w/2:S.d);
   return {...base,w:S.w,d:S.d,h:S.h,porch:S.porch,roof:{kind:S.roof,slope:S.slope,color:S.roofC,highest_point:r2(S.h+pk)},siding_color:S.siding,
     on_walls:S.open.map(o=>({id:o.id,kind:o.kind,wall:o.wall,u:r2(o.u),v:r2(o.v),w:r2(o.w),h:r2(o.h),...(o.in?{inside:true}:{})})),
     on_floor:(S.stuff||[]).map(o=>({id:o.id,kind:o.kind,x:r2(o.x),z:r2(o.z),turn:o.rot,w:r2(o.w),d:r2(o.d),h:r2(o.h),where:{i:'inside',p:'porch',g:'outside'}[o.at]})),
     ...(isSauna(S)?{bench:{tiers:S.tiers,w:r2(B.w),d:r2(B.d),h:r2(B.h)},stove:{kind:S.stove,size:D.stove,...(q=>({x:r2(q.sx),z:r2(q.sz)}))(stoveAt(S,D.stove))},seats:D.seats}:{window_area_percent_of_floor:Math.round(D.day*100)}),
-    wall_layers_inside_to_outside:asmOf(S).map(l=>l.join(':')),wall_R:Math.round(rOf(asmOf(S))),board_spacing_in:S.oc||16,roof_frame:(q=>({rafters:raftOf(S),size:q.rword,reach_ft:r2(q.span),percent_used:Math.round(q.rr*100),snow_on_roof:Math.round(q.sn.side),middle_support:q.mid?{beam:`${q.mid.n} ${q.mid.nom}`,posts:q.mid.posts.length,feet_under_it:r2(q.mid.under)}:q.post?'post under the roof beam':null}))(D.st),foundation:{type:F.type,size:F.size,more:F.more},
-    cost:D.cost,budget:budget(),scores:{stands_up:Math.round(D.strong),comfort:Math.round(D.comfy)},warnings:[...alarms(S),...checkWall(asmOf(S))].map(f=>(f.bad?'MUST FIX: ':'note: ')+f.title+'. '+f.text),
+    wall_layers_inside_to_outside:asmOf(S).map(l=>l.join(':')),wall_R:Math.round(rOf(asmOf(S))),stud_spacing_in:S.oc||16,roof_frame:(q=>({rafters:raftOf(S),size:q.rword,spacing_in:Math.round(q.roc),reach_ft:r2(q.span),percent_used:Math.round(q.rr*100),snow_on_roof:Math.round(q.sn.side),middle_support:q.mid?{beam:`${q.mid.n} ${q.mid.nom}`,posts:q.mid.posts.length,feet_under_it:r2(q.mid.under)}:q.post?'post under the roof beam':null}))(D.st),foundation:{type:F.type,size:F.size,more:F.more},
+    cost:D.cost,budget:budget(),cost_lines:costs(S).rows.map(x=>`${x.k} = ${x.n}: ${x.q} ${x.u} at $${x.p}${x.have?`, has ${x.have}`:''}`),strength_percent_used:Object.fromEntries(loads(S).map(l=>[l.n,Math.round(l.r*100)])),warnings:[...alarms(S),...checkWall(asmOf(S))].map(f=>(f.bad?'MUST FIX: ':'note: ')+f.title+'. '+f.text),
     person_has_selected:sel?(cur()?{id:sel.id,kind:sel.kind}:{kind:sel.kind,...(sel.wall?{wall:sel.wall}:{})}):null,looking:peeled?`${peeled} pulled apart`:cut?'sliced open':inside?'inside':'outside'};
 }
 const RULES=()=>`You are the designer inside a playful 3D building app. A person with no building experience, maybe ten years old, types what they want. You change their design by returning JSON. Think like a thoughtful architect: proportions, daylight, views, where people walk and sit, a cold snowy climate, and cost.
@@ -1962,12 +2045,13 @@ CHANGES
 {"op":"remove","id":3}
 {"op":"bench","tiers":2,"w":7,"d":2,"h":3} the built-in sauna benches along the back wall. {"op":"stove","kind":"wood|electric"} sauna only.
 {"op":"layer","layer":"siding","product":"lap"} picks a product for a wall layer, adds the layer if it is missing, or removes it with "product":null. Layers and products: ${Object.entries(P).map(([k,g])=>`${k} (${g.name.toLowerCase()}): ${Object.entries(g.list).map(([i,q])=>`${i}=${q.n}`).join(', ')}`).join(' | ')}.
-{"op":"spacing","inches":16} or 24, for studs and rafters.
-{"op":"rafters","kind":"wood|double|lvl"} wood is single 2x boards, double is two nailed together, lvl is engineered boards that reach farther.
+{"op":"spacing","inches":16} or 12 or 24, for studs and floor boards.
+{"op":"rafters","kind":"wood|double|lvl","size":"2x10","inches":16} any of these. size is 2x8, 2x10 or 2x12 (for lvl: 9.5, 11.875, 14 or 16), or "auto" to let the app pick. inches is 12, 16 or 24. wood is single 2x boards, double is two nailed together, lvl is engineered boards that reach farther.
 {"op":"middle","on":true,"posts":1} holds the roof up in the middle: a beam with posts on a shed roof, one post under the roof beam on a gable. Leave "posts" out and the app picks 0 to 3. "on":false takes it out.
 When the roof is too weak, choose what suits the room: lvl keeps it open, a middle beam costs less but may put posts inside.
 {"op":"foundation","type":"${Object.keys(FD).join('|')}"} ${Object.entries(FD).map(([k,q])=>`${k}=${q.n}`).join(', ')}. The app picks a size that is strong enough, unless you give "size" (0 is smallest) and "more" (extra supports in each row).
-{"op":"site","town":"Stowe VT"} knows towns in VT, NH, ME, MA and CT. Or give "snow" (lb per sq ft), "frost" (ft) "soil" (${Object.keys(SOIL).join(', ')}) or "trees" (${Object.keys(TREES).join(', ')}: how sheltered it is, which changes the snow on the roof).
+{"op":"site","town":"Stowe VT"} knows towns in VT, NH, ME, MA and CT. Or give "snow" (lb per sq ft), "frost" (ft), "wind" (mph), "soil" (${Object.keys(SOIL).join(', ')}) or "trees" (${Object.keys(TREES).join(', ')}: how sheltered it is, which changes the snow on the roof).
+{"op":"price","item":"b:2x4","each":0,"have":40} sets one of the cost_lines: "item" is the text before " = ". "each" is the price for one unit (0 is free), "have" is how much they already own. For a found window or door, use "edit" for its size and "price" for what it cost. {"op":"budget","amount":20000}.
 {"op":"fix"} uses the app's own repairs for MUST FIX warnings.
 {"op":"undo","steps":1} goes back to an earlier version.
 {"op":"view","show":"${Object.keys(VIEWS).join('|')}"} only when they ask to see something. "outside" can take a "wall".
@@ -2098,6 +2182,7 @@ function plan(){const n=innerWidth<innerHeight,d=n?74:56;controls.target.set(0,0
 
 /* ---------- panels ---------- */
 function select(p){
+  if(p?.kind==='mem')return pickMem(p.i);
   sel=p;const say={wall:'The walls. Pick a color, or see the layers to choose what goes inside them.',roof:'The roof. Steeper or flatter?',window:'This window. Drag it, or make it bigger.',door:'The door. Drag it anywhere on the walls.',bench:'The benches. Hot air rises, so the top bench is hottest.',stove:'The stove. It heats the rocks.',porch:'The porch. A good spot to cool off.',light:'This wall light. Drag it anywhere.',vent:'This vent lets fresh air in. Low by the stove is a good spot.',hooks:'Towel hooks. Drag them anywhere.',thermo:'A thermometer. It reads best up high, near the top bench.',timer:'A sand timer. Fifteen minutes is plenty.',drain:'The floor drain. Water runs to it when you wash the floor.',seat:'A bench you can move around.',steps:'Steps. I keep each one low enough to climb easily.',cabinet:'A cabinet for towels and robes.',bucket:'A bucket and ladle, for splashing water on the rocks.',rack:'A firewood rack. A little roof keeps the wood dry.',bed:'The bed. Drag it anywhere inside.',table:'A table. It works as a desk too.',chair:'A chair.',shelf:'A bookshelf. Screw tall ones to the wall so they can not tip.'};if(HUT)Object.assign(say,{vent:'This vent lets fresh air in.',hooks:'Hooks, for coats and bags.',drain:'The floor drain.',cabinet:'A cabinet, for whatever you need to hide.'});
   reply(p?say[p.kind]:S.step?stepMsg(S):'Tap any part of your sauna, or type what you want.');refresh();
 }
@@ -2126,7 +2211,7 @@ function quick(){
 }
 /* right-click, or press and hold on a touch screen */
 function openMenu(part,x,y){
-  if(bare(S)||peeled||adding||iso||part?.kind==='cut'||part?.kind==='grow'||part?.kind==='slice'||part?.kind==='handle')return;
+  if(bare(S)||peeled||loadOn||adding||iso||part?.kind==='cut'||part?.kind==='grow'||part?.kind==='slice'||part?.kind==='handle')return;
   const at=part?.kind==='wall'?Object.keys(KINDS).filter(canHave).map(k=>({k,h:spot(k)})).filter(a=>a.h?.o.wall===part.wall&&!!a.h.o.in===inside):!part||part.kind==='porch'?Object.keys(STUFF).filter(canHave).map(k=>({k,h:spot(k)})):null;select(part||null);
   const list=[...(at||[]).filter(a=>a.h?.ok).map(({k,h})=>({label:`Add ${an(k)}${ALL[k].name} here`,go(){let id;const r=change(s=>{(STUFF[k]?s.stuff??=[]:s.open).push({...h.o,id:id=s.n++})},`${ALL[k].label} added.${framing(h.o)}`);if(r.ok)sel={kind:k,id};return r}})),...quick().filter(a=>!a.c)];
   const m=$('menu');m.replaceChildren(...list.map(a=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.textContent=a.on!=null&&a.label.startsWith('Snap')?`${a.label}: ${a.on?'on':'off'}`:ours(a.label);if(a.cls)b.className=a.cls;b.onclick=()=>{closeMenu();act(a.go())};return b}));
@@ -2157,6 +2242,7 @@ function closeUp(what){ // slice from the front, then move in on the roof or flo
   return {ok:true,msg:`Here are the ${what} layers. Point at one to see its name, or tap it to learn what it does.`};
 }
 function setCut(ax){
+  if(ax)leaveLoad();
   if(ax&&peeled)setPeeled(false);
   if(controls.minDistance<6)frame(); // leaving a close-up
   controls.minDistance=14;
@@ -2171,34 +2257,115 @@ function setCut(ax){
 $('cutways').replaceChildren(...Object.entries(WAYS).map(([ax,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.ax=ax;b.onclick=()=>setCut(ax);return b}));
 $('cutpos').oninput=()=>{const [a,b]=cutSpan(S);cut.p=a+(b-a)*$('cutpos').value/1000;build(S)};
 $('walls').onclick=()=>act(showLayers());$('bones').onclick=()=>act(setBones(!bones));$('found').onclick=()=>act(openView('found'));$('slice').onclick=()=>{setCut('x');reply(CUTMSG)};$('uniso').onclick=()=>act(setIso(null));$('uncut').onclick=()=>{setCut(null);reply('All back together.')};
+/* ---------- the bar on top: Site, Strength and Cost. Each one opens into the numbers behind it ---------- */
+const TONES=[[.6,'#3b8f74','Easy'],[.85,'#e0b52e','Working'],[1.0001,'#e07b2c','Near its limit'],[9e9,'#c4260c','Too much']],toneOf=r=>TONES.findIndex(t=>r<=t[0]),pct=r=>r>=9?'over 900%':`${Math.round(r*100)}%`;
+try{tiny=localStorage.getItem(SAVE+'-tiny')==='1'}catch{}
+const setTiny=v=>{tiny=v;if(v)setPane(null);try{localStorage.setItem(SAVE+'-tiny',v?'1':'0')}catch{}gauges()};
 function gauges(){
-  const D=derived(S),over=D.cost>budget(),word=(v,a)=>v>70?a[0]:v>45?a[1]:a[2];
-  const g=[[D.strong,D.hurt?'Needs fixing':word(D.strong,['Rock solid','Strong','Working hard']),D.strong<=45],[Math.min(100,D.cost/budget()*100),`${usd(D.cost)} of ${usd(budget())}`,over],[D.comfy,word(D.comfy,HUT?['Bright and roomy','Nice','A bit dark']:['Toasty','Nice','Chilly']),D.comfy<=45]];
-  g.forEach(([v,t,bad],i)=>{const e=$('g'+i);e.children[1].textContent=t;e.style.setProperty('--v',v+'%');e.classList.toggle('bad',bad);e.setAttribute('aria-expanded',why===i)});
-  $('why').hidden=why<0;
-  $('why').textContent=[`With snow and people it weighs about ${num(D.st.total)} pounds. The hardest-working part is at ${Math.round(D.worst*100)}% of what it can take. ${D.hurt?alarms(S).find(f=>f.bad).text:''}`,
-    `${over?`You are over by ${usd(D.cost-budget())}. `:`You have ${usd(budget()-D.cost)} left. `}Big windows, a bigger room and a porch cost the most.`,
-    HUT?`The windows are ${Math.round(D.day*100)}% as big as the floor. ${useOf(S)==='shed'?'A shed only needs a little light.':'House codes ask for 8% in rooms people live in.'}${S.h<7?' Those rooms also need ceilings 7 feet high.':''}${useOf(S)==='cabin'?D.way?' One window looks big enough to climb out of in a fire. Make sure it opens all the way.':' For sleeping, add a window big enough to climb out of in a fire: at least 2½ by 3 feet, and low.':''}`:`Room for ${D.seats}. ${D.ratio>.14?'Big windows let heat out. ':''}${S.h>7.5?'Tall walls let the heat float above you. ':''}${S.tiers<2?'A second, higher bench would be hotter.':'The top bench is in the hot air.'}`][why]||'';
+  if(bare(S))return;const L=loads(S)[0],C=costs(S).total,B=budget(),over=C>B,bad=alarms(S).find(f=>f.bad),st=site(S),set=(id,t,v,c)=>{const e=$(id);e.children[1].textContent=t;e.className=c;if(v!=null)e.style.setProperty('--v',Math.min(100,v*100)+'%');e.setAttribute('aria-expanded',pane===e.dataset.pane)};
+  set('gsite',st.place||'Pick your town',null,'');set('gload',bad?'Needs fixing':`${pct(L.r)} used`,bad?1:L.r,bad||L.r>1?'bad':L.r>.95?'care':'');set('gcost',over?`${usd(C-B)} over`:`${usd(C)}`,B?C/B:1,over?'bad':C>B*.92?'care':'');
+  $('gsite').title=st.place||'Pick your town';$('gcost').title=`${usd(C)} of ${usd(B)}`;
+  $('gauges').classList.toggle('tiny',tiny);$('gmini').hidden=!tiny;$('gmini').className=bad||over?'bad':'';
+  $('gmini').textContent=bad&&over?`Needs fixing, ${usd(C-B)} over`:bad?'Needs fixing':over?`${usd(C-B)} over budget`:'Strong, on budget';
+  drawDrop();
 }
+for(const id of ['gsite','gload','gcost'])$(id).onclick=()=>setPane(pane===$(id).dataset.pane?null:$(id).dataset.pane);
+$('gmin').onclick=()=>setTiny(true);$('gmini').onclick=()=>setTiny(false);
+function setPane(k){
+  if(k===pane)return;const was=pane;focusK=null;
+  if(k==='load'){if(adding)stopAdd();if(peeled)setPeeled(false);if(cut)setCut(null);if(iso)setIso(null);if(inside)setInside(false);if(bones){bones=false;$('bones').setAttribute('aria-pressed',false)}sel=null}
+  if(k&&tiny){tiny=false;try{localStorage.setItem(SAVE+'-tiny','0')}catch{}}
+  pane=k;$('drop').scrollTop=0;$('drop').dataset.for='';if(k==='load'||was==='load')refresh();else gauges();
+  if(k==='load')reply('Just the pieces that hold it up. The color shows how hard each one works. Tap a piece, or change the sizes up top.');else if(was==='load')reply('Back to your sauna.');
+}
+const leaveLoad=()=>{if(pane==='load'){pane=null;focusK=null}}; // another view is taking over the picture
+// A number the person can type over. It waits a moment before it redraws, so Tab still lands on the next box.
+function numBox(k,v,a,b,go,step=1,label){const i=el('input');i.type='number';i.value=v;i.min=a;i.max=b;i.step=step;i.dataset.k=k;i.setAttribute('aria-label',label||k);i.onchange=()=>{const n=i.value.trim()===''?NaN:+i.value;setTimeout(()=>{if(!Number.isFinite(n))return drawDrop();const c=clamp(n,a,b);if(c===v){i.value=v;return}act(go(c))},0)};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};return i}
+function pickBox(k,opts,on,go,label){const s=el('select');s.dataset.k=k;s.setAttribute('aria-label',label);for(const [v,t] of opts){const o=el('option','',t);o.value=v;o.selected=v===on;s.append(o)}s.onchange=()=>{const v=s.value;setTimeout(()=>act(go(v)),0)};return s}
+const field=(name,ins,text)=>{const d=el('div','fld'),w=el('div','in');w.append(...ins);d.append(el('b','',name),w);for(const t of [].concat(text))d.append(el('p','',t));return d};
+function drawDrop(){
+  const box=$('drop');box.hidden=!pane||tiny||bare(S);if(box.hidden){box.replaceChildren();shiftView();return}
+  const on=box.contains(document.activeElement)?document.activeElement.dataset.k:null,top=box.scrollTop,same=box.dataset.for===pane;
+  box.replaceChildren(...{site:sitePane,load:loadPane,cost:costPane}[pane]());box.dataset.for=pane;box.scrollTop=same?top:0;if(on)[...box.querySelectorAll('[data-k]')].find(e=>e.dataset.k===on)?.focus({preventScroll:true});shiftView();
+}
+function sitePane(){
+  const st=site(S),q=struct(S),t=townOf(st.place),z=t&&STATES[t.st],kids=[],W=windOn(S),lean=leanOf(q),L=loads(S),stud=L.find(l=>l.k==='stud'),raft=L.find(l=>l.k==='raft');
+  const h=el('div','sum');h.append(el('span','',st.place||'No town picked yet'),pb(st.place?'Change town':'Pick your town',()=>openPlace()));kids.push(h);
+  if(t){const o=siteFor(t,st.elev),off=['snow','frost','wind'].filter(k=>st[k]!==o[k]);if(off.length){const w=el('div','warn');w.append(el('p','',`You changed the ${off.join(' and the ')}. For ${t.n} I had ${off.map(k=>`${o[k]} ${{snow:'lb of snow',frost:'ft of frost',wind:'mph of wind'}[k]}`).join(', ')}.`),pb('Use those again',()=>setPlace(t,st.elev)));kids.push(w)}
+    for(const n of placeNotes(st).filter(n=>!n.soft)){const w=el('div','warn');w.append(el('b','',n.title),el('p','',n.text));kids.push(w)}}
+  kids.push(field('Snow on the ground',[numBox('snow',st.snow,20,200,v=>putSite({snow:v},`Planning for ${v} pounds of snow on each square foot of ground.`),5,'Snow on the ground, pounds per square foot'),'lb/sq ft'],`Leaves about ${Math.round(q.sn.side)} lb on this roof. It sets the rafters: ${q.rword}, working at ${pct(q.rr)}.`),
+    field('Wind',[numBox('wind',st.wind,90,200,v=>putSite({wind:v},`Planning for wind gusts of ${v} miles an hour.`),5,'Wind speed, miles per hour'),'mph'],[`Pushes about ${Math.round(W.stud)} lb on each square foot of wall. The studs work at ${stud?pct(stud.r):'very little'}.${lean?lean.cap?` Holding still sideways: the ${WALLNAME[lean.w]} is at ${pct(lean.r)}.`:` The ${WALLNAME[lean.w]} has no solid stretch of wall to hold it still.`:''}`,`${z?.wind>115?`${z.n}'s coast can need up to about ${z.wind}, so I start high.`:'115 is my starting guess, not from a town list.'} Ask your town.`]),
+    field('How deep it freezes',[numBox('frost',st.frost,0,8,v=>putSite({frost:v},`Planning for ground that freezes ${v} feet deep.`),.5,'Frost depth in feet'),'ft'],q.K.shallow||q.F.type==='fpsf'?'Your foundation sits above this line, so it can move a little in winter.':`Your ${q.F.type==='helical'?'piles go':q.F.type==='pier'?'piers go':'foundation goes'} ${ftin(q.depth*12)} down.`),
+    field('The ground is',[pickBox('soil',Object.entries(SOIL).map(([k,x])=>[k,x.n]),st.soil,k=>setSite({soil:k}),'What the ground is made of')],`Each square foot can hold about ${SOIL[st.soil].q.toLocaleString('en-US')} lb. The hardest-working spot is at ${pct(q.use)}.`),
+    field('Around the building',[pickBox('trees',Object.entries(TREES).map(([k,x])=>[k,x.n]),st.trees,k=>putSite({trees:k},TREES[k].p),'What is around the building')],'Trees slow the wind, but then more snow stays on the roof.'));
+  const p=el('p','',z?`Snow comes from ${z.src}. `:'Pick a town to fill in its snow and frost. ');if(z){const a=el('a','','See it');a.href=z.url;a.target='_blank';a.rel='noopener';p.append(a)}kids.push(p,el('small','','Not counted yet: earthquakes, floods, and snow sliding or drifting from another roof.'));return kids;
+}
+const setSize2=(k,v)=>(v??null)===(S[k]??null)?{ok:true,msg:v==null?`I already pick it: ${struct(S).rword}.`:'That is the size now.'}:change(s=>{if(v==null)delete s[k];else s[k]=v;keepUp(s)},s=>v==null?`I pick the size now: ${struct(s).rword}.`:`${struct(s).rword} rafters.`);
+const setRoc=n=>change(s=>{s.roc=n;keepUp(s)},`Rafters ${n} inches apart.`);
+function loadPane(){
+  const q=struct(S),L=loads(S),kids=[],A=asmOf(S)[q.fi][1],bad=alarms(S).filter(f=>f.bad),R=RAFT[q.RK];
+  for(const f of bad)kids.push(warnBox(f));
+  const key=el('div','key');for(const [,c,t] of TONES){const s=el('span'),i=el('i');i.style.setProperty('--c',c);s.append(i,t);key.append(s)}kids.push(key);
+  const list=el('div');for(const l of L){const b=el('button','load');b.dataset.k='load-'+l.k;b.setAttribute('aria-pressed',focusK===l.k);b.style.setProperty('--v',Math.min(100,l.r*100)+'%');b.style.setProperty('--c',TONES[toneOf(l.r)][1]);b.append(el('b','',l.n),el('em','',pct(l.r)),el('i'));b.title=l.d;b.onclick=()=>{focusK=focusK===l.k?null:l.k;reply(focusK?`${l.n}: ${l.d}${l.at?` The hardest-working one is ${l.at.nom}, at ${pct(l.r)} of what it can take.`:` ${pct(l.r)} of what it can hold.`}`:'All the pieces again.');refresh()};list.append(b)}kids.push(list);
+  kids.push(choose('Rafters',Object.entries(RAFT).map(([k,x])=>[k,{wood:'Single',double:'Doubled',lvl:'Engineered'}[k]]),q.RK,setRaft),
+    choose('Rafter size',[[null,`Auto${q.manual?'':` (${q.rname.replace('LVL 1 3/4 x ','')}${q.RK==='lvl'?' in':''})`}`],...R.ds.map(d=>[d,R.lvl?`${inch(d)} in`:'2x'+Math.ceil(d)])],q.manual?S.rd:null,v=>setSize2('rd',v)),
+    choose('Rafter spacing',[[12,'12 in'],[16,'16 in'],[24,'24 in']],Math.round(q.roc),setRoc),
+    choose('Studs',[['rock4','2x4'],['rock6','2x6'],['timber','Timber frame']],q.tim?'timber':q.ft>.4?'rock6':'rock4',k=>k==='rock4'&&!q.tim&&q.ft<.4?{ok:true,msg:'They are 2x4 already.'}:setFrame(k)),
+    choose('Stud and floor spacing',[[12,'12 in'],[16,'16 in'],[24,'24 in']],S.oc||16,setOc),
+    choose(S.roof==='gable'?'Post under the roof beam':'Beam across the middle',[[0,'No'],[1,'Yes']],S.mid?1:0,setMid));
+  if(q.mid)kids.push(choose('Posts under the middle beam',[[null,'Auto'],[0,'None'],[1,'1'],[2,'2'],[3,'3']],S.posts??null,setPosts));
+  const lean=leanOf(q),f=el('div','asec');f.append(el('h2','','Foundation'),el('p','',`${FD[foundOf(S).type].n}. The hardest-working spot is at ${pct(q.use)}.`),pb('Change the foundation',()=>openView('found')));kids.push(f);
+  if(lean&&(lean.r>1))kids.push(warnBox({title:'Leaning in the wind',text:lean.cap?`The ${WALLNAME[lean.w]} would be at ${pct(lean.r)} of what its solid wall can hold back. Smaller openings or extra bracing would help.`:`The ${WALLNAME[lean.w]} has no solid stretch of wall wide enough to hold the building still. Ask about a special braced wall.`}));
+  kids.push(el('small','','Beams, headers and floor boards size themselves. Simple math for ordinary No. 2 spruce. It leaves out earthquakes, nails and connections, and wind lifting the roof. Have a pro check it.'));return kids;
+}
+const setPrice=(k,o,msg)=>{const r=change(s=>{const q={...(s.prices||{})[k],...o};for(const a in q)if(q[a]==null)delete q[a];s.prices={...s.prices,[k]:q};if(!Object.keys(q).length)delete s.prices[k];if(!Object.keys(s.prices).length)delete s.prices},s=>`${msg} It comes to about ${usd(costs(s).total)} now.`);
+  if(r.ok&&!/^o:/.test(k))try{const m={};for(const a in S.prices||{})if(!/^o:/.test(a)&&S.prices[a].p!=null)m[a]={p:S.prices[a].p};localStorage.setItem(SAVE+'-prices',JSON.stringify(m))}catch{}return r};
+const myPrices=()=>{try{const m=JSON.parse(localStorage.getItem(SAVE+'-prices')||'{}'),o={};for(const k in m)if(Number.isFinite(m[k]?.p))o[k]={p:m[k].p};return Object.keys(o).length?o:null}catch{return null}};
+const openG=new Set(),money=n=>n&&n<10&&n%1?'$'+n.toFixed(2):usd(Math.round(n));
+function costPane(){
+  const {rows,total}=costs(S),B=budget(),kids=[],over=total>B;
+  const top=el('div','fld');top.style.border=0;top.style.paddingTop=0;const w=el('div','in');w.append('$',numBox('budget',B,0,1e6,v=>change(s=>{s.budget=v},`The budget is ${usd(v)} now.`),500,'Your budget in dollars'));w.lastChild.style.width='104px';top.append(el('b','','Your budget'),w,el('p','',over?`This design costs about ${usd(total)}. That is ${usd(total-B)} too much.`:`This design costs about ${usd(total)}. You have ${usd(B-total)} left.`));kids.push(top);
+  for(const [g,n] of Object.entries(GOODS)){const mine=rows.filter(x=>x.g===g);if(!mine.length)continue;const d=el('details'),s=el('summary');s.dataset.k='g-'+g;s.append(el('span','',n),money(mine.reduce((a,x)=>a+x.total,0)));d.open=openG.has(g);d.ontoggle=()=>{d.open?openG.add(g):openG.delete(g)};d.append(s);
+    for(const x of mine){const c=el('div','cost'),t=el('div','top'),i=el('div','in'),lump=!x.u;t.append(el('span','',x.n),el('span','',money(x.total)));
+      if(x.o)i.append(numBox(x.k+'w',Math.round(x.w*12),x.n==='Door'?24:12,x.n==='Door'?60:168,v=>resizeTo(x.o,{w:v/12}),1,`${x.n} width in inches`),'by',numBox(x.k+'h',Math.round(x.h*12),x.n==='Door'?72:12,x.n==='Door'?90:144,v=>resizeTo(x.o,{h:v/12}),1,`${x.n} height in inches`),'in for ');
+      else if(!lump)i.append(`${x.q.toLocaleString('en-US')} ${x.u==='each'?'at':x.u+' at'} $`);else i.append('$');
+      if(x.o)i.lastChild.textContent='in for $';i.append(numBox(x.k,x.p,0,1e5,v=>setPrice(x.k,{p:v},`${x.n}: ${v?money(v)+(lump?'':x.u==='each'?' each':' a '+x.u):'free'}.`),x.p<10&&!lump?.05:5,`Price of ${x.n}`));
+      if(!x.o&&!lump)i.append('I have',numBox(x.k+'#',x.have,0,1e5,v=>setPrice(x.k,{have:v||null},`You already have ${v} ${x.u==='each'?'':x.u+' of '}${x.n}.`),1,`How much ${x.n} you already have`));
+      if(x.mine){const b=pb('Undo price',()=>setPrice(x.k,{p:null},`${x.n}: back to my guess.`));i.append(b)}
+      if(x.o){const b=el('button','','Show me');b.onclick=()=>{const o=S.open.find(o=>o.id===x.o);if(!o)return;leaveLoad();sel={kind:o.kind,id:o.id};look(o.wall);reply(`This ${o.kind} is on the ${WALLNAME[o.wall]}.`);refresh()};i.append(b)}
+      c.append(t,i);d.append(c)}kids.push(d)}
+  kids.push(el('small','','Prices I filled in are guesses, not quotes. Type your real ones, or 0 for something free. I remember your prices for your next design. Labor is 0 until you add paid help.'));return kids;
+}
+// A window or door someone found has an exact size, so it keeps that size and does not snap to the studs.
+function resizeTo(id,o){return change(s=>{const w=s.open.find(w=>w.id===id);if(o.h&&w.kind==='window')w.v=Math.max(.5,w.v+w.h-o.h);Object.assign(w,o);const want={w:w.w,h:w.h};if(!settle(s,w)||Math.abs(w.w-want.w)>.01||Math.abs(w.h-want.h)>.01)return `It won't fit there at that size. Try a bigger wall, or move something out of the way.`},s=>{const w=s.open.find(w=>w.id===id);return `The ${w.kind} is ${inch(w.w*12)} by ${inch(w.h*12)} inches now.`})}
+/* the see-through frame, colored by how hard each piece works */
+const loadM=TONES.map(([,c])=>new THREE.MeshStandardMaterial({color:c,roughness:.8,transparent:true,opacity:.86,emissive:c,emissiveIntensity:.18})),fadeM=TONES.map(([,c])=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.16,depthWrite:false})),idleM=new THREE.MeshStandardMaterial({color:'#6d7f7a',transparent:true,opacity:.2,depthWrite:false});
+function drawLoads(s,H){
+  const st=struct(s),L=loads(s),F=focusK&&L.find(l=>l.k===focusK),G=new THREE.Group();G.position.y=FLOOR;H.visible=false;for(const c of house.children)if(!c.children.some(k=>k.userData.part?.kind==='handle'))c.visible=false;house.add(G);picks=picks.filter(p=>p.userData.part.kind==='handle');$('tags').replaceChildren();
+  const at={};drawFrame(s,G,(k,m)=>{const x=memUse(st,m),dim=F&&!(F.re&&F.re.test(m.n));k.material=x==null?idleM:(dim?fadeM:loadM)[toneOf(x)];k.castShadow=x!=null&&!dim;k.userData.part={kind:'mem',i:m.i};if(!dim)picks.push(k);for(const l of L)if(l.at===m)at[l.k]=k});
+  for(const part of foundParts(s))for(const p of part.prims)if(p.y+p.h/2>-FLOOR){const u=typeof p.tag==='string'?st.sup.find(a=>a.wall===p.tag):p.tag,k=primMesh(p,u?(F&&F.k!=='ground'?fadeM:loadM)[toneOf(u.load/u.cap)]:idleM);G.add(k)}
+  house.updateMatrixWorld(true);
+  for(const l of F?[F]:L.slice(0,innerWidth>700?3:1)){let v;if(at[l.k]){const k=at[l.k];k.geometry.computeBoundingSphere();v=k.localToWorld(k.geometry.boundingSphere.center.clone())}else v=new THREE.Vector3(l.sup.x,.3,l.sup.z);label(`${l.n} ${pct(l.r)}`,v,l.r>1?'lab bad':'lab')}
+}
+function pickMem(i){const st=struct(S),m=st.mem[i];if(!m)return;const x=memUse(st,m);reply(`${m.n}, ${m.nom}, ${ftin(m.len)} long. ${WHY[m.n]||''} ${x==null?'It ties things together and does not hold up the roof by itself.':`It is at ${pct(x)} of what it can take.`}`);const l=LOADK.find(l=>x!=null&&l[2].test(m.n));focusK=l?l[0]:null;sel=null;refresh()}
 let actions=[];
 function fresh(){if(peeled){buildSample();drawPanel()}drawAlert();if(!$('sheet').hidden)drawSheet();gauges()}
 function refresh(){
   if(iso&&((iso.id&&!things(S).some(o=>o.id===iso.id))||(iso.kind==='porch'&&!S.porch))&&!drag){iso=null;sel=null;$('tools').hidden=false;$('isobar').hidden=true;controls.minDistance=14;frame()}
   if(cut){const [a,b]=cutSpan(S);cut.p=clamp(cut.p,a,b);syncCut()}build(S);house.visible=!peeled;if(!bare(S))fresh();if(bare(S))$('alert').hidden=true;actions=quick();const q=$('quick');q.replaceChildren(...actions.map(a=>{const b=document.createElement('button');if(a.c){b.className='sw';b.style.background=a.c;b.title=a.label;b.setAttribute('aria-label',a.label)}else b.textContent=ours(a.label);if(a.cls)b.className=a.cls;if(a.on!=null)b.setAttribute('aria-pressed',a.on);b.onclick=()=>act(a.go());return b}));if(peeled==='wall'){const e=(t,c)=>{const x=document.createElement('span');x.className=c;x.textContent=t;return x};q.prepend(e('Inside','end'));q.append(e('Outside','end cold'));const on=q.querySelector('.on');if(on)q.scrollLeft=on.offsetLeft-q.offsetLeft-60}
-  syncStep();$('undo').disabled=!past.length;$('redo').disabled=!future.length;{const a=$('spot').children,st=site(S);a[0].textContent=st.place||'Pick your town';a[1].textContent=st.snow+' lb snow'}
+  syncStep();$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   $('say').placeholder=S.step&&!sel&&!peeled?{use:'A clubhouse',shape:'12 by 16',walls:'8 feet tall',roof:'Make it steeper',open:'Add a window on the back'}[S.step]:peeled==='found'?'Use screw piles, or frost is 6 feet':peeled==='frame'?'Use a timber frame':peeled?'Use polyiso, or add strapping':({window:'Make this window bigger',door:'Move it to the left',roof:'Make it steeper',wall:'Paint it black',bench:'Two benches',stove:'Make it electric',porch:'Make the porch bigger',light:'Move it higher',vent:'Move it lower',hooks:'Move it left',seat:'Make it wider',cabinet:'Make it taller',steps:'Make them wider',rack:'Make it wider',drain:'Move it left',bed:'Make it wider',table:'Make it longer',chair:'Turn it',shelf:'Make it taller'})[sel?.kind]||(HUT?'Make it 2 feet wider':'Make it fit 6 people');
   if(!drag&&!$('app').hidden)try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{}
 }
 function step(from,to){if(!from.length)return;to.push(copy(S));S=from.pop();if(bare(S)){if(peeled)setPeeled(false);if(cut)setCut(null);if(iso)setIso(null);inside=false;$('inside').setAttribute('aria-pressed',false);sel=null}if(sel?.id&&!cur())sel=null;if(sel?.kind==='porch'&&!S.porch)sel=null;refresh()}
 $('undo').onclick=()=>{if(adding)stopAdd();step(past,future);reply(S.step?`Went back one step. ${stepMsg(S)}`:'Went back one step.')};
 $('redo').onclick=()=>{step(future,past);reply('Put it back.')};
-function setInside(v){if(v&&peeled)setPeeled(false);if(v&&cut)setCut(null);if(v&&iso)setIso(null);inside=v;$('inside').setAttribute('aria-pressed',v);if(v){sel=sel?.kind==='roof'?null:sel;const c=camera.position.clone().sub(controls.target),r=c.length();c.setY(0).normalize().multiplyScalar(r*.68);c.y=r*.86;camera.position.copy(controls.target).add(c);controls.update()}else frame();refresh()}
+function setInside(v){if(v)leaveLoad();if(v&&peeled)setPeeled(false);if(v&&cut)setCut(null);if(v&&iso)setIso(null);inside=v;$('inside').setAttribute('aria-pressed',v);if(v){sel=sel?.kind==='roof'?null:sel;const c=camera.position.clone().sub(controls.target),r=c.length();c.setY(0).normalize().multiplyScalar(r*.68);c.y=r*.86;camera.position.copy(controls.target).add(c);controls.update()}else frame();refresh()}
 function setNight(v){night=v;$('night').setAttribute('aria-pressed',v);light();build(S)}
 $('unpeel').onclick=()=>{setPeeled(false);reply('Back to your sauna.')};$('gap').oninput=buildSample;
 $('inside').onclick=()=>setInside(!inside);$('night').onclick=()=>setNight(!night);
-for(const i of [0,1,2])$('g'+i).onclick=()=>{why=why===i?-1:i;gauges()};
 $('back').onclick=()=>{stopAsk();$('app').hidden=true;$('start').hidden=false;home={...site(S)};drawHome();resume()};
-function open(s,hist){stopAsk();talked=[];if(peeled)setPeeled(false);bones=false;$('bones').setAttribute('aria-pressed',false);cut=iso=null;controls.minDistance=14;$('isobar').hidden=true;stopAdd();$('cutbar').hidden=true;$('tools').hidden=false;S=copy(s);if(!bare(S))tidy(S);past=hist?.past||[];future=hist?.future||[];sel=null;inside=false;$('inside').setAttribute('aria-pressed',false);$('start').hidden=true;$('app').hidden=false;size();shownStep=S.step;S.step==='use'||S.step==='shape'?plan():frame(bare(S)?{...S,h:8,slope:.6}:S);select(null)}
+function open(s,hist){pane=null;focusK=null;stopAsk();talked=[];if(peeled)setPeeled(false);bones=false;$('bones').setAttribute('aria-pressed',false);cut=iso=null;controls.minDistance=14;$('isobar').hidden=true;stopAdd();$('cutbar').hidden=true;$('tools').hidden=false;S=copy(s);if(!bare(S))tidy(S);past=hist?.past||[];future=hist?.future||[];sel=null;inside=false;$('inside').setAttribute('aria-pressed',false);$('start').hidden=true;$('app').hidden=false;size();shownStep=S.step;S.step==='use'||S.step==='shape'?plan():frame(bare(S)?{...S,h:8,slope:.6}:S);select(null)}
 function saved(){try{const s=JSON.parse(localStorage.getItem(SAVE));return s?.open&&s.w?s:null}catch{return null}}
 function resume(){const s=saved();$('resume').hidden=!s;$('resume').onclick=()=>open(s,{past:past.slice(),future:future.slice()})}
 
@@ -2207,11 +2374,11 @@ light();shooting=true;
 $('cards').replaceChildren(...[...STARTERS,{...BLANK,step:'shape',drawn:1}].map((s,i)=>{
   renderer.setPixelRatio(1);renderer.setSize(720,540,false);camera.aspect=4/3;camera.updateProjectionMatrix();setNightQuiet(i===2);build(s);
   const tall=s.h+s.slope*(s.roof==='gable'?s.w/2:s.d),d=Math.max(s.w*1.9,(s.d+s.porch)*1.9,tall*1.75)+13;controls.target.set(0,tall*.42,s.porch/3);camera.position.set(d*.55,d*.22+3,d*.84);controls.update();renderer.render(scene,camera);
-  const b=document.createElement('button'),im=new Image,t=document.createElement('b'),a=document.createElement('span');im.src=canvas.toDataURL('image/jpeg',.88);im.alt='';t.textContent=s.name;a.textContent=s.about;b.append(im,t,a);b.onclick=()=>{past=[];future=[];if(s.step&&night)setNight(false);open({...(s.step?BLANK:s),site:siteNow()})};return b;
+  const b=document.createElement('button'),im=new Image,t=document.createElement('b'),a=document.createElement('span');im.src=canvas.toDataURL('image/jpeg',.88);im.alt='';t.textContent=s.name;a.textContent=s.about;b.append(im,t,a);b.onclick=()=>{past=[];future=[];if(s.step&&night)setNight(false);{const p=myPrices();open({...(s.step?BLANK:s),site:siteNow(),...(p?{prices:p}:{})})}};return b;
 }));
 function setNightQuiet(v){night=v;light()}
 night=false;light();shooting=false;size();resume();window.ready=true;
-(function loop(){requestAnimationFrame(loop);if($('app').hidden)return;controls.update();if(dirty){dirty=false;renderer.render(scene,camera);if(peeled)placeTags()}})();
+(function loop(){requestAnimationFrame(loop);if($('app').hidden)return;controls.update();if(dirty){dirty=false;renderer.render(scene,camera);if(peeled||loadOn)placeTags()}})();
 const hot=window.claude?.hot;hot?.snapshot(()=>$('app').hidden?null:{S,past:past.slice(-20),future});
 if(hot?.ready)hot.ready(d=>{if(d?.S)open(d.S,d)});
 </script>
