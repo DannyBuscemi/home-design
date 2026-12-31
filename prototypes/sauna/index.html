@@ -80,8 +80,10 @@ form button{background:var(--ember);color:#fff}form button:hover{background:#b83
 #stepbar{display:flex;align-items:center;justify-content:space-between;gap:14px;justify-self:center;background:var(--pine);color:#fff;border-radius:16px;padding:6px;width:min(560px,100%)}#sname{flex:1;text-align:center;font:500 17px/1.25 Fredoka,system-ui,sans-serif}#sname small{display:block;font:700 13px/1.3 Nunito,system-ui,sans-serif;color:#cfe0db}#stepbar button{background:#fff}#snext{background:var(--ember)!important;color:#fff}#snext:hover{background:#b83613!important}#sback:disabled{visibility:hidden}
 #peel{display:flex;align-items:center;gap:12px;justify-self:center;background:#fff;border-radius:16px;padding:6px 16px 6px 6px;width:min(480px,100%)}
 #peel label{flex:none}#gap{accent-color:var(--ember);padding:0;border:0;min-height:44px}
+#sizes b{position:fixed;left:0;top:0;padding:4px 10px;border-radius:9px;background:var(--ember);color:#fff;font:600 15px/1.3 Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none}#sizes .made{background:var(--pine)}
+#mats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#mats[hidden]{display:none}#mats b{font:600 15px/1.3 Fredoka,system-ui,sans-serif}#mats button{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:15px}#mats button[aria-pressed=true]{background:var(--pine);color:#fff}#mats i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px #9db3ad;flex:none}#mats p{flex-basis:100%;margin:0;font-size:14px}
 #tags b{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--pine);color:#fff;font:600 16px/30px Fredoka,system-ui,sans-serif;text-align:center;pointer-events:none}
-#tags b.care{background:#a86400}#tags b.bad{background:#b52f0d}#tags b.on{outline:4px solid var(--ember);outline-offset:2px}
+#sizes[hidden]{display:none}#tags b.care{background:#a86400}#tags b.bad{background:#b52f0d}#tags b.on{outline:4px solid var(--ember);outline-offset:2px}
 #asm{position:fixed;right:12px;top:12px;width:330px;max-height:calc(100% - 24px);overflow:auto;background:#fff;border-radius:18px;padding:14px;display:grid;gap:12px;font-size:15px;line-height:1.4;z-index:2}
 @media(min-width:701px){#app.wall{--side:354px}#app.wall #dock{left:calc((100% - var(--side))/2);width:min(760px,calc(100% - var(--side) - 24px))}}
 #asm p{margin:4px 0 0}#asm h2{font-size:18px;font-weight:600;margin:0}#asm small{font-size:13px;color:#48615b}
@@ -114,8 +116,8 @@ svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;s
  #cards{grid-template-columns:1fr}#cards button{display:grid;grid-template-columns:42% 1fr;align-content:start}
  #cards img{grid-row:1/3;height:100%}#start{justify-content:flex-start}
  #top{flex-direction:column;inset:8px 8px auto}#gauges{width:100%}#gauges.tiny{width:auto}#strip button{padding:4px 7px}#strip span{font-size:13px}
- #drop{max-height:34dvh}#app.drop #alert,#app.drop #tools,#app.drop #quick,#app.drop #who{display:none}#app.drop #reply{max-height:2.9em;overflow:auto}
- #dock{bottom:8px;width:calc(100% - 16px)}#quick{flex-wrap:nowrap;overflow-x:auto;padding:3px}#quick button{flex:none}#tools button{padding:8px 11px;font-size:15px}
+ #drop{max-height:34dvh}#app.drop #alert,#app.drop #tools,#app.drop #quick,#app.drop #mats,#app.drop #who{display:none}#app.drop #reply{max-height:2.9em;overflow:auto}
+ #dock{bottom:8px;width:calc(100% - 16px)}#dims{display:none}#isobar{padding:6px}#mats{flex-wrap:nowrap;overflow-x:auto;padding:3px}#mats>*{flex:none}#mats p{flex-basis:auto;max-width:240px}#quick{flex-wrap:nowrap;overflow-x:auto;padding:3px}#quick button{flex:none}#tools button{padding:8px 11px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -144,7 +146,7 @@ svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;s
       <div id="drop" hidden></div>
     </div>
   </div>
-  <div id="tags" hidden></div>
+  <div id="tags" hidden></div><div id="sizes" aria-hidden="true"></div>
   <aside id="asm" aria-label="Details" hidden></aside>
   <div id="dock">
     <div id="alert" role="alert" hidden></div>
@@ -164,6 +166,7 @@ svg .wood{fill:#f0dcb4;stroke:#14302a;stroke-width:1.2}svg .plate{fill:#dcb884;s
     <div id="stepbar" hidden><button id="sback">Back</button><span id="sname"></span><button id="snext">Next</button></div>
     <div id="panel">
       <p id="reply" aria-live="polite"></p>
+      <div id="mats" role="group" aria-label="What it is made of" hidden></div>
       <div id="quick"></div>
       <form id="talk"><input id="say" autocomplete="off" aria-label="Say what to change" maxlength="1500" placeholder="Make the window bigger"><button id="go">Do it</button><button id="stop" type="button" hidden>Stop</button></form>
       <small id="who"></small>
@@ -218,6 +221,22 @@ const STUFF={ // things that stand on the floor (i), the porch (p) or the ground
  shelf:{name:'bookshelf',label:'Bookshelf',size:[3,1,6],zones:'i',cost:o=>o.w*60,lim:{w:[1.5,8],h:[2,7.5]}},
  bucket:{name:'bucket and ladle',label:'Bucket and ladle',size:[.9,.9,.9],zones:'ipg',cost:()=>60},
  rack:{name:'firewood rack',label:'Firewood rack',size:[4,1.4,3.5],zones:'pg',cost:o=>o.w*50,lim:{w:[2,8],h:[2,5]}}};
+// What things can be made of. c: color, f: price against pine (my guesses)
+const MATS={cedar:{n:'Cedar',c:'#b9794a',f:1.5},aspen:{n:'Aspen',c:'#e2c899',f:1.25},hemlock:{n:'Hemlock',c:'#cfa06c',f:1.1},pine:{n:'Pine',c:'#e0b56e',f:1},oak:{n:'Oak',c:'#a87a45',f:1.7},birch:{n:'Birch plywood',c:'#ead3a6',f:.95},painted:{n:'Painted white',c:'#eceae2',f:1.1},pt:{n:'Treated pine',c:'#93965f',f:.95},plastic:{n:'Recycled plastic',c:'#6b625c',f:2.2},
+ black:{n:'Black steel',c:'#26282a',f:1.5,metal:1},stainless:{n:'Stainless steel',c:'#b9bfc3',f:1.9,metal:1},zinc:{n:'Galvanized steel',c:'#8f9a9f',f:1.5,metal:1},brass:{n:'Brass',c:'#b98d3e',f:2.2,metal:1},iron:{n:'Cast iron',c:'#3a3836',f:1.8,metal:1},soap:{n:'Soapstone sides',c:'#7f8885',f:2.4}};
+const TIMBERS=['cedar','aspen','hemlock','pine','oak'],MADE={ // the first one is what it starts as
+ bench:['aspen','cedar','hemlock','pine','oak'],stove:['black','iron','stainless','soap'],porch:['cedar','pt','plastic'],
+ seat:[...TIMBERS,'pt','plastic','painted'],steps:[...TIMBERS,'pt','plastic'],cabinet:['pine','birch','cedar','oak','painted'],bed:['pine','birch','oak','cedar','painted','black'],table:['pine','birch','cedar','oak','painted'],chair:['pine','birch','cedar','oak','painted'],shelf:['pine','birch','cedar','oak','painted'],bucket:['cedar','pine','stainless'],rack:['cedar','pine','pt','black'],
+ drain:['stainless','brass'],light:['black','brass','zinc','stainless'],vent:['cedar','aspen','pine','painted','stainless'],hooks:['cedar','aspen','pine','oak','painted'],thermo:['cedar','aspen','pine'],timer:['cedar','aspen','pine']};
+const thing=(s,p)=>p?.id?things(s).find(o=>o.id===p.id):null,madeOf=(s,p)=>{const l=MADE[p?.kind];if(!l)return null;const k=p.id?thing(s,p)?.mat:s.mats?.[p.kind];return l.includes(k)?k:l[0]};
+const matCost=(k,m)=>MATS[m].f/MATS[MADE[k][0]].f;
+// What to know before picking this one, in this spot
+function matNote(s,p){
+  const k=madeOf(s,p),o=thing(s,p),hot=isSauna(s)&&(p.kind==='bench'||(o&&(o.at==='i'||o.in))),out=p.kind==='porch'||o&&(o.at==='p'||o.at==='g'||o.wall&&!o.in),sit=['bench','seat','steps'].includes(p.kind);
+  if(hot){if(k==='pine')return 'Pine knots can drip hot sap, so ask for boards with no knots.';if(k==='oak'&&sit)return 'Oak is hard and heavy, so it feels hotter on bare skin than soft wood.';if(k==='pt')return 'Treated wood does not belong in a hot sauna. Pick plain wood in here.';if(k==='plastic')return 'Plastic gets hot and soft in a sauna. Pick wood in here.';if(k==='painted')return 'Paint can peel and smell in the heat. Leave wood bare in here.';if(MATS[k].metal&&!['drain'].includes(p.kind))return 'Metal gets hot enough to burn you in here. Keep it out of reach.'}
+  if(out){if(['aspen','pine','hemlock','birch'].includes(k))return 'This wood rots fast in the rain. Oil it often, or pick cedar.';if(k==='oak')return 'Some oak lasts outside and some does not. Ask for white oak.'}
+  if(p.kind==='rack'&&k==='pt')return "Don't burn scraps of treated wood. The smoke is poison.";return '';
+}
 const ALL={...KINDS,...STUFF},things=s=>[...s.open,...(s.stuff||[])],an=k=>k==='hooks'||k==='steps'?'':'a ';
 const ONLY={sauna:['thermo','timer','bucket','drain'],home:['bed','table','chair','shelf']},canHave=k=>ONLY.sauna.includes(k)?isSauna(S):ONLY.home.includes(k)?!isSauna(S):true;
 const treads=o=>Math.ceil(o.h/.6-1e-6),legsOf=o=>Math.max(2,Math.ceil(o.w/4)+1);
@@ -865,7 +884,7 @@ const MOREUSD=[[/^ZIP/,34,'sheet'],[/^OSB/,18,'sheet'],[/^Plywood, 3\/4/,52,'she
 const INSUL={rock4:1.3,rock6:2,glass:.8,timber:2,bare:0,spray:4.5},costMemo=new Map();
 const GOODS={wood:'Boards and beams',sheet:'Plywood and sheets',found:'Foundation',wall:'Wall layers',roof:'Roof and floor',open:'Windows and doors',things:'Furniture and extras',other:'Everything else'};
 function costs(s){
-  const key=JSON.stringify([s.w,s.d,s.h,s.roof,s.slope,s.porch,s.open,s.stuff,s.asm,s.oc,s.roc,s.joc,s.fr,s.adv,s.rd,s.raft,s.mid,s.posts,s.tiers,s.bench,s.found,s.site,s.stove,useOf(s),s.prices]);if(costMemo.has(key))return costMemo.get(key);if(costMemo.size>30)costMemo.clear();
+  const key=JSON.stringify([s.w,s.d,s.h,s.roof,s.slope,s.porch,s.open,s.stuff,s.asm,s.oc,s.roc,s.joc,s.fr,s.adv,s.rd,s.raft,s.mid,s.posts,s.tiers,s.bench,s.found,s.site,s.stove,s.mats,useOf(s),s.prices]);if(costMemo.has(key))return costMemo.get(key);if(costMemo.size>30)costMemo.clear();
   const st=struct(s),{boards,more}=shopping(s),rows=[],own=s.prices||{},hut=!isSauna(s),cold=coldOf(s),asm=asmOf(s),num1=x=>Math.round(x*10)/10;
   const add=(g,k,n,q,u,p,x={})=>{q=num1(q);if(!(q>0))return;const o=own[k]||{},price=o.p??p,have=Math.min(q,o.have||0);rows.push({g,k,n,q,u,guess:p,p:price,have,mine:o.p!=null,total:(q-have)*price,...x})};
   const feet={};for(const b of boards)feet[b.k]=(feet[b.k]||0)+b.f*b.c;for(const k in feet)add('wood','b:'+k,k.replace(/^LVL/,'Engineered board (LVL)'),feet[k],'ft',boardUsd(k));
@@ -876,11 +895,11 @@ function costs(s){
   asm.forEach(([t,k],i)=>{const q=P[t].list[k];if(t==='sheath')return;if(t==='frame'){if(INSUL[k])add('wall','l:'+t+':'+k,k==='spray'?'Spray foam':k==='glass'?'Fiberglass':'Rock wool between the studs',A,'sq ft',Math.round(INSUL[k]*(asm[i][2]?asm[i][2]/q.in:1)*100)/100);return}
     if(!asm.slice(0,i).some(l=>l[0]===t&&l[1]===k))add('wall','l:'+t+':'+k,q.n,A*asm.filter(l=>l[0]===t&&l[1]===k).length,'sq ft',q.usd)});
   add('roof','r:metal','Metal roofing',roofA,'sq ft',4);add('roof','r:paper','Roof underlayment',roofA,'sq ft',.35);if(!cold){add('roof','r:wool','Rock wool, roof'+(st.slab?'':' and floor'),Math.round(fl*st.hyp+(st.slab?0:fl)),'sq ft',2);add('roof','r:ceil',hut?'Ceiling boards':'Cedar ceiling and foil',Math.round(fl*st.hyp*1.1),'sq ft',hut?4:7.6)}
-  if(!st.slab)add('roof','r:floor',cold?'Floor finish':hut?'Floor boards':'Waterproof floor and duckboards',cold?0:Math.round(fl*1.1),'sq ft',5);add('roof','r:deck','Porch deck boards',Math.round(s.w*s.porch*1.1),'sq ft',5);
+  if(!st.slab)add('roof','r:floor',cold?'Floor finish':hut?'Floor boards':'Waterproof floor and duckboards',cold?0:Math.round(fl*1.1),'sq ft',5);{const m=madeOf(s,{kind:'porch'});add('roof','r:deck'+(m===MADE.porch[0]?'':':'+m),'Porch deck boards, '+MATS[m].n.toLowerCase(),Math.round(s.w*s.porch*1.1),'sq ft',Math.round(5*matCost('porch',m)*4)/4)}
   for(const o of s.open){if(o.kind==='window')add('open','o:'+o.id,'Window',1,'',Math.round((80+o.w*o.h*42)/10)*10,{o:o.id,w:o.w,h:o.h});else if(o.kind==='door')add('open','o:'+o.id,'Door',1,'',hut?550:900,{o:o.id,w:o.w,h:o.h})}
-  const things={};for(const o of s.open)if(KINDS[o.kind].cost)(things[o.kind]??=[KINDS[o.kind].label,0,0])[1]++,things[o.kind][2]+=KINDS[o.kind].cost;for(const o of s.stuff||[]){const t=things[o.kind]??=[STUFF[o.kind].label,0,0];t[1]++;t[2]+=STUFF[o.kind].cost(o)}
+  const things={},made=(k,m)=>k+(m===MADE[k][0]?'':':'+m),named=(n,m)=>`${n}, ${MATS[m].n.toLowerCase()}`;for(const o of [...s.open,...(s.stuff||[])]){const c=ALL[o.kind].cost;if(!c)continue;const m=madeOf(s,o),t=things[made(o.kind,m)]??=[named(ALL[o.kind].label,m),0,0];t[1]++;t[2]+=(typeof c==='function'?c(o):c)*matCost(o.kind,m)}
   for(const k in things){const [n,c,t]=things[k];add('things','t:'+k,n,c,'each',Math.round(t/c))}
-  if(!hut){const v=s.w*s.d*(s.h+(s.roof==='gable'?s.slope*s.w/4:s.slope*s.d/2)),z=v<560?1:v<1000?1.3:1.8;add('things','t:stove'+s.stove,s.stove==='wood'?'Wood stove and chimney':'Electric heater',1,'each',Math.round((s.stove==='wood'?2400:1100)*z/50)*50);add('things','t:bench','Built-in benches',s.tiers,'each',280)}
+  if(!hut){const v=s.w*s.d*(s.h+(s.roof==='gable'?s.slope*s.w/4:s.slope*s.d/2)),z=v<560?1:v<1000?1.3:1.8;const m=madeOf(s,{kind:'stove'}),bm=madeOf(s,{kind:'bench'}),mm=x=>x===MADE.stove[0]?'':':'+x;add('things','t:stove'+s.stove+mm(m),named(s.stove==='wood'?'Wood stove and chimney':'Electric heater',m),1,'each',Math.round((s.stove==='wood'?1400*matCost('stove',m)+1000:1100*matCost('stove',m))*z/50)*50);add('things','t:'+made('bench',bm),named('Built-in benches',bm),s.tiers,'each',Math.round(280*matCost('bench',bm)))}
   const sub=rows.reduce((a,x)=>a+x.q*x.guess,0);add('other','x:bits','Screws, nails, tape and trim',1,'',Math.round(sub*.06/10)*10);add('other','x:fees','Permit, delivery and tool rental',1,'',0);add('other','x:help','Paid help',1,'',0);
   const out={rows,total:Math.round(rows.reduce((a,x)=>a+x.total,0)/10)*10};costMemo.set(key,out);return out;
 }
@@ -944,6 +963,7 @@ function boards(key,look='v'){
 const M={trim:mat('#5a3a22'),deck:mat('#a87c50'),stone:mat('#8d9191'),bench:mat('#d9b27a'),steel:mat('#26282a',{metalness:.5,roughness:.5}),door:mat('#6d4123'),hot:mat('#ff7a2a',{emissive:'#ff5a10',emissiveIntensity:1.6}),pt:mat('#8d8f5a'),conc:mat('#a9aca8'),gravel:mat('#7d786f',{roughness:1}),foam:mat('#e59ab0'),sheet:mat('#3c4a52'),bar:mat('#9a4a2a'),zinc:mat('#9aa3a8',{metalness:.5,roughness:.45}),lum:mat('#e8c890'),jack:mat('#dfa75c'),plate:mat('#c99a5f'),head:mat('#d9813a'),tim:mat('#a86c3a'),soil:mat('#6d5644',{roughness:1}),ice:mat('#8d9aa3',{roughness:1}),
   bulb:mat('#ffe2ae',{emissive:'#ffb65c',emissiveIntensity:.9}),arrow:mat('#d8431a',{emissive:'#d8431a',emissiveIntensity:.35}),
   glass:mat('#8fb4c4',{transparent:true,opacity:.42,roughness:.08,metalness:.2,emissive:'#ff9a3c',emissiveIntensity:0,depthWrite:false})};
+const matM={},madeM=(k,dark)=>matM[k+(dark?'-':'')]??=mat(dark?'#'+new THREE.Color(MATS[k].c).multiplyScalar(.62).getHexString():MATS[k].c,MATS[k].metal?{metalness:.55,roughness:.42}:{});
 const roofM={};const roofMat=k=>roofM[k]??=mat(ROOF[k],{roughness:.55,metalness:.25});
 const line=new THREE.LineBasicMaterial({color:'#ff5a1f',depthTest:false,transparent:true});
 let house=new THREE.Group(),picks=[],placed={},solids=[];scene.add(house);
@@ -956,7 +976,7 @@ const poly=pts=>{const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(...p):s
 function build(s){
   if(bare(s))return buildBlank(s);
   useT(s);
-  house.traverse(o=>o.geometry?.dispose());scene.remove(house);house=new THREE.Group();picks=[];placed={};solids=[];
+  $('sizes').replaceChildren();house.traverse(o=>o.geometry?.dispose());scene.remove(house);house=new THREE.Group();picks=[];placed={};solids=[];
   const H=new THREE.Group();H.position.y=FLOOR;H.userData.solid=1;house.add(H);const D=derived(s),sid=boards(s.siding,sidingLook(s));
   bulbs=0;
   // feet, floor
@@ -968,7 +988,7 @@ function build(s){
     const e=i%2?T:0,pts=[[e,0],[L-e,0],[L-e,topAt(s,wall,L-e)]];if(s.roof==='gable'&&i%2===0)pts.push([L/2,topAt(s,wall,L/2)]);pts.push([e,topAt(s,wall,e)]);
     const shape=poly(pts);
     for(const o of s.open.filter(o=>o.wall===wall)){
-      if(!KINDS[o.kind].hole){fixture(g,o);continue}
+      if(!KINDS[o.kind].hole){fixture(g,o,s);continue}
       const a=o.u-o.w/2,b=o.u+o.w/2,y=Math.max(o.v,.02);shape.holes.push(new THREE.Path([[a,y],[a,o.v+o.h],[b,o.v+o.h],[b,y]].map(p=>new THREE.Vector2(...p))));
       const f=new THREE.Group();f.position.set(o.u,o.v+o.h/2,0);f.userData.own={kind:o.kind,id:o.id,wall:o.wall};g.add(f);
       const fw=.18;for(const q of [-1,1]){box(f,M.trim,fw,o.h+fw,T+.2,q*(o.w/2),0,.08-T/2);if(o.kind==='window'||q>0)box(f,M.trim,o.w+fw,fw,T+.2,0,q*o.h/2,.08-T/2)}
@@ -999,28 +1019,28 @@ function build(s){
   {const q=D.st,m=q.mid,p={kind:'roof'};if(m)box(H,M.trim,s.w-2*T,m.d/12,m.b/12,0,m.under+m.d/24,0,p);for(const k of q.inside)box(H,M.trim,k.b/12,k.h,k.b/12,k.x,k.h/2,0,p)}
   // porch
   if(s.porch){
-    const p={kind:'porch'};box(H,M.deck,s.w,.3,s.porch,0,-.16,s.d/2+s.porch/2,p);if(!(s.stuff||[]).some(q=>q.at==='g'&&hits(rectOf(q),[-1.5,1.5,s.d/2+s.porch,s.d/2+s.porch+1.25])))stoops(H,3,0,s.d/2+s.porch+.05);
+    const p={kind:'porch'};box(H,madeM(madeOf(s,p)),s.w,.3,s.porch,0,-.16,s.d/2+s.porch/2,p);if(!(s.stuff||[]).some(q=>q.at==='g'&&hits(rectOf(q),[-1.5,1.5,s.d/2+s.porch,s.d/2+s.porch+1.25])))stoops(H,3,0,s.d/2+s.porch+.05);
     for(const x of [-1,1]){const px=x*D.st.px,pz=D.st.pz,t=s.roof==='gable'?D.st.Ys.right-.02:D.st.py-bd;box(H,M.trim,.46,t,.46,px,t/2,pz,p)}
     if(s.roof==='gable'&&!inside){const c=D.st.cross;box(H,M.trim,2*D.st.px+.46,c.d/12,c.b/12,0,D.st.Ys.right-c.d/24,D.st.pz)}
   }
   // benches along the back, stove in the front corner away from the door
-  if(isSauna(s)){const bp={kind:'bench'},B=benchOf(s),bz=-s.d/2+T;
-  box(H,M.bench,B.w,.2,B.d,0,B.h,bz+B.d/2,bp);
-  if(s.tiers>1){box(H,M.bench,B.w,.2,B.d-.1,0,B.h/2,bz+B.d*1.5,bp);box(H,M.trim,B.w,B.h/2-.25,.1,0,B.h*.75,bz+B.d-.05,bp)}
-  for(let i=0;i<B.legs;i++){const x=(i/(B.legs-1)-.5)*(B.w-.3),t=s.tiers>1?B.h/2:B.h;box(H,M.trim,.25,t-.1,.25,x,t/2-.05,bz+B.d*s.tiers-.3,bp)}
+  if(isSauna(s)){const bp={kind:'bench'},A1=madeM(madeOf(s,bp)),A2=madeM(madeOf(s,bp),1),B=benchOf(s),bz=-s.d/2+T;
+  box(H,A1,B.w,.2,B.d,0,B.h,bz+B.d/2,bp);
+  if(s.tiers>1){box(H,A1,B.w,.2,B.d-.1,0,B.h/2,bz+B.d*1.5,bp);box(H,A2,B.w,B.h/2-.25,.1,0,B.h*.75,bz+B.d-.05,bp)}
+  for(let i=0;i<B.legs;i++){const x=(i/(B.legs-1)-.5)*(B.w-.3),t=s.tiers>1?B.h/2:B.h;box(H,A2,.25,t-.1,.25,x,t/2-.05,bz+B.d*s.tiers-.3,bp)}
   const {right,k,sx,sz}=stoveAt(s,D.stove),st={kind:'stove'};
-  box(H,s.stove==='wood'?M.steel:M.stone,1.5*k,2.2*k,1.5*k,sx,1.1*k+.1,sz,st);
+  box(H,madeM(madeOf(s,st)),1.5*k,2.2*k,1.5*k,sx,1.1*k+.1,sz,st);
   for(let i=0;i<9;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.25*k),M.stone);r.position.set(sx+(i%3-1)*.4*k,2.35*k+.1,sz+((i/3|0)-1)*.4*k);H.add(r)}
   if(s.stove==='wood'){box(H,M.hot,.08,.6,.8,sx+(right?-1:1)*.76*k,1*k,sz);
     const ry=s.roof==='gable'?s.h+sl*(s.w/2-Math.abs(sx)):s.h+sl*(sz+s.d/2),h=ry+2.6-2.2*k,c=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,h,18),M.steel);c.position.set(sx,2.2*k+h/2,sz);c.castShadow=true;H.add(c);c.userData.part=st;picks.push(c)}}
-  for(const o of s.stuff||[])item(o);
+  for(const o of s.stuff||[])item(o,s);
   lamp.position.set(0,FLOOR+s.h*.75,0);
   if(inside&&!shooting){nearKey=nearWalls().join();for(const w of nearWalls()){const g=placed[w];g.traverse(m=>{if(m.isMesh&&m.visible){m.material=ghostM;m.castShadow=false;m.renderOrder=3}});picks=picks.filter(q=>{let a=q;while(a&&a!==g)a=a.parent;return !a})}}
   if(bones&&!shooting){house.traverse(m=>{if(m.isMesh&&m.visible){m.material=ghostM;m.castShadow=m.receiveShadow=false;m.renderOrder=3}});solids=[];drawFrame(s,H)}
   drawBase(s,H);
   if(!shooting&&snap&&!bones){const k=adding||cur()?.kind;if(KINDS[k])studLines(s,H);else if(k==='drain')for(let x=-s.w/2;x<=s.w/2+.01;x+=JST){const q=box(house,studM,.125,.02,s.d-2*T,clamp(x,-s.w/2+T,s.w/2-T),FLOOR+.04,0);q.castShadow=q.receiveShadow=false}}
   if(cut)drawCut(s,H,{z0,run});clip();
-  if(!shooting){cut?cutHandle(s):adding||iso||handles(s);iso||outline()}
+  if(!shooting){cut?cutHandle(s):adding||iso||handles(s);if(!iso){outline();if(!bones&&!peeled&&sel&&!drag?.live)madeTag(s)}}
   {const was=loadOn;loadOn=pane==='load'&&!shooting&&!cut&&!iso&&!peeled&&!inside&&!adding&&!bones;if(!loadOn&&!shooting)leaveLoad();if(loadOn){drawLoads(s,H);$('tags').hidden=false}else if(was&&!peeled){$('tags').replaceChildren();$('tags').hidden=true}}
   house.visible=!peeled;scene.add(house);growers=[];if(iso&&!shooting)isolate(s);else if(s.step==='roof'&&!shooting&&!cut&&!peeled){iso={kind:'roof'};growers=growersFor(s);iso=null;arrows(1)}house.updateMatrixWorld(true);dirty=true;
 }
@@ -1029,32 +1049,33 @@ let nearKey='';
 const nearWalls=()=>WALLS.filter(w=>({front:camera.position.z-S.d/2,back:-camera.position.z-S.d/2,right:camera.position.x-S.w/2,left:-camera.position.x-S.w/2})[w]>0);
 let bulbs=0;
 const upOf=o=>o.at==='g'?0:FLOOR;
-function item(o){ // something that stands on the floor or the ground; its front faces +z before it is turned
+function item(o,S0=S){ // something that stands on the floor or the ground; its front faces +z before it is turned
   const f=new THREE.Group(),y0=upOf(o),part={kind:o.kind,id:o.id};f.position.set(o.x,y0,o.z);f.rotation.y=o.rot*Math.PI/2;f.userData.own=part;house.add(f);
   const b=(m,w,h,d,x,y,z)=>{const q=box(f,m,w,h,d,x,y,z),[rx,rz]=[[x,z],[z,-x],[-x,-z],[-z,x]][o.rot];solids.push({m,w:o.rot%2?d:w,h,d:o.rot%2?w:d,x:o.x+rx,y:y0-FLOOR+y,z:o.z+rz});return q};
   const tube=(m,r0,r1,h,x,y,z,flat)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,12),m);c.position.set(x,y,z);if(flat)c.rotation.x=Math.PI/2;c.castShadow=c.receiveShadow=true;f.add(c)};
-  const {w,d,h}=o;
-  if(o.kind==='drain'){b(M.steel,w,.05,d,0,.03,0);for(const x of [-.14,0,.14])box(f,M.stone,.05,.02,d-.14,x,.06,0);b(M.steel,.26,FLOOR,.26,0,-FLOOR/2,0)}
-  if(o.kind==='seat'){const n=3;for(let i=0;i<n;i++)b(M.bench,w,.12,d/n-.06,0,h-.06,((i+.5)/n-.5)*d);const k=legsOf(o);for(let i=0;i<k;i++){const x=(i/(k-1)-.5)*(w-.5);for(const q of [-1,1])b(M.trim,.2,h-.12,.2,x,(h-.12)/2,q*(d/2-.15));b(M.trim,.14,.2,d-.3,x,h-.24,0)}}
-  if(o.kind==='steps'){const n=treads(o);for(let i=0;i<n;i++){const top=(i+1)*h/n,z=d/2-(i+.5)*.9;b(M.bench,w,.12,.94,0,top-.06,z);for(const q of [-1,1])b(M.trim,.18,top-.12,.84,q*(w/2-.15),(top-.12)/2,z);if(top>.3)b(M.trim,w-.4,top-.2,.08,0,(top-.12)/2,z+.36)}}
-  if(o.kind==='cabinet'){b(M.bench,w,h-.35,d-.1,0,h/2+.05,-.05);b(M.trim,w+.12,.12,d+.06,0,h-.06,0);b(M.trim,w-.1,.25,d-.25,0,.12,-.08);const n=w>1.6?2:1,dw=(w-.1)/n;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*dw;box(f,M.deck,dw-.08,h-.6,.08,x,h/2+.02,d/2-.08);box(f,M.trim,.1,.35,.12,x+(i?-1:1)*(dw/2-.2),h/2+.1,d/2+.01)}}
-  if(o.kind==='bed'){b(M.trim,w,.35,d,0,.85,0);for(const x of [-1,1])for(const z of [-1,1])b(M.trim,.25,.7,.25,x*(w/2-.15),.35,z*(d/2-.15));b(M.trim,w,2.2,.18,0,1.9,-d/2+.09);b(LM.wrap,w-.2,.6,d-.3,0,1.3,.05);b(cloth,w-.1,.64,d*.62,0,1.32,d*.17);for(const x of w>4?[-1,1]:[0])b(LM.wrap,w>4?w/2-.5:w-.8,.28,1.1,x*w/4,1.72,-d/2+.95)}
-  if(o.kind==='table'){b(M.bench,w,.14,d,0,h-.07,0);for(const x of [-1,1])for(const z of [-1,1])b(M.trim,.2,h-.14,.2,x*(w/2-.2),(h-.14)/2,z*(d/2-.2))}
-  if(o.kind==='chair'){b(M.bench,w,.12,d-.1,0,1.45,.05);for(const x of [-1,1]){b(M.trim,.14,1.4,.14,x*(w/2-.1),.7,d/2-.12);b(M.trim,.14,h,.14,x*(w/2-.1),h/2,-d/2+.1)}for(const y of [2.1,2.65])b(M.bench,w-.1,.3,.08,0,y,-d/2+.1)}
-  if(o.kind==='shelf'){for(const x of [-1,1])b(M.bench,.1,h,d,x*(w/2-.05),h/2,0);b(M.trim,w-.1,h,.05,0,h/2,-d/2+.04);const n=Math.max(2,Math.round(h/1.3));for(let i=0;i<=n;i++){const y=.06+i*(h-.12)/n;b(M.bench,w-.1,.1,d-.05,0,y,.02);if(i<n)for(let k=0,x=-w/2+.2;x<w/2-.5;k++){const t=.12+((k*7+i*5)%4)*.05;if((k+i*3)%7<5)b([cloth,capM.sheet,M.door,LM.wrap][(k*3+i)%4],t,.65+((k*5+i)%3)*.1,d*.65,x+t/2,y+.4,0);x+=t+.03}}}
-  if(o.kind==='bucket'){tube(M.bench,.38,.3,.62,0,.31,0);tube(M.steel,.385,.375,.07,0,.5,0);tube(M.steel,.335,.325,.07,0,.14,0);const l=box(f,M.trim,.07,.95,.07,.22,.62,0);l.rotation.z=-.35}
-  if(o.kind==='rack'){for(const x of [-1,1])for(const q of [-1,1])b(M.trim,.22,h,.22,x*(w/2-.11),h/2,q*(d/2-.2));b(M.trim,w,.18,d-.3,0,.3,0);b(M.trim,w+.3,.12,d+.3,0,h+.02,0);const nx=Math.floor((w-.5)/.5),ny=Math.floor((h-.75)/.45);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)tube((i*3+j*5)%4?M.deck:M.bench,.23,.23,d-.05-((i+j)%3)*.08,(i-(nx-1)/2)*.5,.63+j*.45,0,1)}
-  const hit=box(f,M.trim,Math.max(w,.7),Math.max(h,.35),Math.max(d,.7),0,Math.max(h,.35)/2,0,part);hit.visible=false;
+  const {w,d,h}=o,mk=madeOf(S0,o),A1=madeM(mk),A2=madeM(mk,1),A3=A1;
+  if(o.kind==='drain'){b(A1,w,.05,d,0,.03,0);for(const x of [-.14,0,.14])box(f,M.stone,.05,.02,d-.14,x,.06,0);b(M.steel,.26,FLOOR,.26,0,-FLOOR/2,0)}
+  if(o.kind==='seat'){const n=3;for(let i=0;i<n;i++)b(A1,w,.12,d/n-.06,0,h-.06,((i+.5)/n-.5)*d);const k=legsOf(o);for(let i=0;i<k;i++){const x=(i/(k-1)-.5)*(w-.5);for(const q of [-1,1])b(A2,.2,h-.12,.2,x,(h-.12)/2,q*(d/2-.15));b(A2,.14,.2,d-.3,x,h-.24,0)}}
+  if(o.kind==='steps'){const n=treads(o);for(let i=0;i<n;i++){const top=(i+1)*h/n,z=d/2-(i+.5)*.9;b(A1,w,.12,.94,0,top-.06,z);for(const q of [-1,1])b(A2,.18,top-.12,.84,q*(w/2-.15),(top-.12)/2,z);if(top>.3)b(A2,w-.4,top-.2,.08,0,(top-.12)/2,z+.36)}}
+  if(o.kind==='cabinet'){b(A1,w,h-.35,d-.1,0,h/2+.05,-.05);b(A2,w+.12,.12,d+.06,0,h-.06,0);b(A2,w-.1,.25,d-.25,0,.12,-.08);const n=w>1.6?2:1,dw=(w-.1)/n;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*dw;box(f,A3,dw-.08,h-.6,.08,x,h/2+.02,d/2-.08);box(f,A2,.1,.35,.12,x+(i?-1:1)*(dw/2-.2),h/2+.1,d/2+.01)}}
+  if(o.kind==='bed'){b(A2,w,.35,d,0,.85,0);for(const x of [-1,1])for(const z of [-1,1])b(A2,.25,.7,.25,x*(w/2-.15),.35,z*(d/2-.15));b(A2,w,2.2,.18,0,1.9,-d/2+.09);b(LM.wrap,w-.2,.6,d-.3,0,1.3,.05);b(cloth,w-.1,.64,d*.62,0,1.32,d*.17);for(const x of w>4?[-1,1]:[0])b(LM.wrap,w>4?w/2-.5:w-.8,.28,1.1,x*w/4,1.72,-d/2+.95)}
+  if(o.kind==='table'){b(A1,w,.14,d,0,h-.07,0);for(const x of [-1,1])for(const z of [-1,1])b(A2,.2,h-.14,.2,x*(w/2-.2),(h-.14)/2,z*(d/2-.2))}
+  if(o.kind==='chair'){b(A1,w,.12,d-.1,0,1.45,.05);for(const x of [-1,1]){b(A2,.14,1.4,.14,x*(w/2-.1),.7,d/2-.12);b(A2,.14,h,.14,x*(w/2-.1),h/2,-d/2+.1)}for(const y of [2.1,2.65])b(A1,w-.1,.3,.08,0,y,-d/2+.1)}
+  if(o.kind==='shelf'){for(const x of [-1,1])b(A1,.1,h,d,x*(w/2-.05),h/2,0);b(A2,w-.1,h,.05,0,h/2,-d/2+.04);const n=Math.max(2,Math.round(h/1.3));for(let i=0;i<=n;i++){const y=.06+i*(h-.12)/n;b(A1,w-.1,.1,d-.05,0,y,.02);if(i<n)for(let k=0,x=-w/2+.2;x<w/2-.5;k++){const t=.12+((k*7+i*5)%4)*.05;if((k+i*3)%7<5)b([cloth,capM.sheet,M.door,LM.wrap][(k*3+i)%4],t,.65+((k*5+i)%3)*.1,d*.65,x+t/2,y+.4,0);x+=t+.03}}}
+  if(o.kind==='bucket'){tube(A1,.38,.3,.62,0,.31,0);tube(M.steel,.385,.375,.07,0,.5,0);tube(M.steel,.335,.325,.07,0,.14,0);const l=box(f,A2,.07,.95,.07,.22,.62,0);l.rotation.z=-.35}
+  if(o.kind==='rack'){for(const x of [-1,1])for(const q of [-1,1])b(A2,.22,h,.22,x*(w/2-.11),h/2,q*(d/2-.2));b(A2,w,.18,d-.3,0,.3,0);b(A2,w+.3,.12,d+.3,0,h+.02,0);const nx=Math.floor((w-.5)/.5),ny=Math.floor((h-.75)/.45);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)tube((i*3+j*5)%4?M.deck:M.bench,.23,.23,d-.05-((i+j)%3)*.08,(i-(nx-1)/2)*.5,.63+j*.45,0,1)}
+  const hit=box(f,A2,Math.max(w,.7),Math.max(h,.35),Math.max(d,.7),0,Math.max(h,.35)/2,0,part);hit.visible=false;
 }
-function fixture(g,o){
+function fixture(g,o,S0=S){
+  const mk=madeOf(S0,o),A1=madeM(mk),A2=A1;
   const f=new THREE.Group();f.position.set(o.u,o.v+o.h/2,o.in?-T:0);if(o.in)f.rotation.y=Math.PI;f.userData.own={kind:o.kind,id:o.id,wall:o.wall};g.add(f);
-  if(o.kind==='light'){box(f,M.steel,.35,.5,.1,0,0,.05);box(f,M.steel,.12,.12,.35,0,.1,.2);box(f,M.bulb,.3,.5,.3,0,-.05,.4).castShadow=false;box(f,M.steel,.46,.1,.46,0,.27,.4);
+  if(o.kind==='light'){box(f,A1,.35,.5,.1,0,0,.05);box(f,A1,.12,.12,.35,0,.1,.2);box(f,M.bulb,.3,.5,.3,0,-.05,.4).castShadow=false;box(f,A1,.46,.1,.46,0,.27,.4);
     if(night&&++bulbs<5){const l=new THREE.PointLight('#ffb45e',26,16,1.6);l.position.set(0,-.1,1);f.add(l)}}
-  if(o.kind==='vent'){box(f,M.trim,o.w,o.h,.08,0,0,.04);for(const y of [-.28,0,.28])box(f,M.steel,o.w-.18,.07,.06,0,y*o.h,.09)}
-  if(o.kind==='hooks'){box(f,M.trim,o.w,.28,.1,0,.05,.05);const n=Math.max(2,Math.round(o.w*2));for(let i=0;i<n;i++){const x=((i+.5)/n-.5)*o.w;if(o.in){box(f,M.bench,.1,.1,.34,x,.05,.24);continue}box(f,M.steel,.07,.3,.07,x,-.03,.13);box(f,M.steel,.07,.07,.2,x,-.15,.2)}}
-  if(o.kind==='thermo'){box(f,M.trim,o.w,o.h,.08,0,0,.04);const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,20),dial);c.rotation.x=Math.PI/2;c.position.set(0,.08,.1);f.add(c);box(f,M.hot,.035,.17,.02,.04,.14,.135).rotation.z=-.5;box(f,M.steel,.3,.05,.03,0,-.27,.09)}
-  if(o.kind==='timer'){box(f,M.trim,o.w,o.h,.08,0,0,.04);for(const y of [-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,14),y<0?M.bulb:dial);c.position.set(0,y*.15,.2);if(y>0)c.rotation.z=Math.PI;f.add(c);box(f,M.trim,.32,.06,.3,0,y*.33,.2)}}
-  const hit=box(f,M.trim,Math.max(o.w,.9),Math.max(o.h,.9),.9,0,0,.2,{kind:o.kind,id:o.id});hit.visible=false;
+  if(o.kind==='vent'){box(f,A2,o.w,o.h,.08,0,0,.04);for(const y of [-.28,0,.28])box(f,M.steel,o.w-.18,.07,.06,0,y*o.h,.09)}
+  if(o.kind==='hooks'){box(f,A2,o.w,.28,.1,0,.05,.05);const n=Math.max(2,Math.round(o.w*2));for(let i=0;i<n;i++){const x=((i+.5)/n-.5)*o.w;if(o.in){box(f,A2,.1,.1,.34,x,.05,.24);continue}box(f,M.steel,.07,.3,.07,x,-.03,.13);box(f,M.steel,.07,.07,.2,x,-.15,.2)}}
+  if(o.kind==='thermo'){box(f,A2,o.w,o.h,.08,0,0,.04);const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,20),dial);c.rotation.x=Math.PI/2;c.position.set(0,.08,.1);f.add(c);box(f,M.hot,.035,.17,.02,.04,.14,.135).rotation.z=-.5;box(f,M.steel,.3,.05,.03,0,-.27,.09)}
+  if(o.kind==='timer'){box(f,A2,o.w,o.h,.08,0,0,.04);for(const y of [-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,14),y<0?M.bulb:dial);c.position.set(0,y*.15,.2);if(y>0)c.rotation.z=Math.PI;f.add(c);box(f,A2,.32,.06,.3,0,y*.33,.2)}}
+  const hit=box(f,A2,Math.max(o.w,.9),Math.max(o.h,.9),.9,0,0,.2,{kind:o.kind,id:o.id});hit.visible=false;
 }
 const dial=mat('#f4efe2'),cloth=mat('#a8452f'),skin0=mat('#c98d63'),shirt=mat('#d8a31a'),pants=mat('#33506b');
 /* ---------- bare ground: draw a floor, then raise walls ---------- */
@@ -1071,7 +1092,7 @@ function sign(t,x,y,z){ // a floating label that always faces you
 let sketch=null; // the rectangle being drawn right now: corners in feet
 function buildBlank(s){
   useT({...s,h:Math.max(7,s.h)});const up=s.step==='walls';
-  house.traverse(o=>o.geometry?.dispose());scene.remove(house);house=new THREE.Group();picks=[];placed={};solids=[];growers=[];
+  $('sizes').replaceChildren();house.traverse(o=>o.geometry?.dispose());scene.remove(house);house=new THREE.Group();picks=[];placed={};solids=[];growers=[];
   if(!up){const thin=[],thick=[],R=24;for(let i=-R;i<=R;i++){const l=i%4?thin:thick;for(const p of [[i,-R],[i,R],[-R,i],[R,i]])l.push(new THREE.Vector3(p[0],.04,p[1]))}
     for(const [l,m] of [[thin,gridM],[thick,gridB]])house.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(l),m))}
   const q=sketch||(s.drawn?{a:-s.w/2,b:s.w/2,c:-s.d/2,d:s.d/2}:null);
@@ -1223,7 +1244,7 @@ function handles(s){
     const g=new THREE.Group();g.position.set(x,.5,z);g.rotation.y=rot;house.add(g);
     box(g,M.arrow,1.1,.22,.4,0,0,0);
     for(const q of [-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.6,.95,4),M.arrow);c.rotation.z=-q*Math.PI/2;c.position.x=q*.95;c.scale.z=.45;c.castShadow=true;g.add(c)}
-    const hit=box(g,M.arrow,3.4,2,2.2,0,0,0,{kind:'handle',axis:part});hit.visible=false;
+    const hit=box(g,M.arrow,3.4,2,2.2,0,0,0,{kind:'handle',axis:part});hit.visible=false;sizeTag(`${part==='w'?'Width':'Depth'} ${fmt(s[part])}`,new THREE.Vector3(x+(part==='w'?2.6:0),.5,z+(part==='d'?2.6:0)));
   }
 }
 /* ---------- one part at a time: everything else fades, and the part gets its own arrows ---------- */
@@ -1240,6 +1261,7 @@ function arrows(k){
     const g=new THREE.Group();g.position.copy(h.at);g.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),h.dir);g.scale.setScalar(k);house.add(g);
     box(g,M.arrow,1.1,.26,.42,0,0,0);for(const q of [-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.6,.95,4),M.arrow);c.rotation.z=-q*Math.PI/2;c.position.x=q*.95;c.scale.z=.5;g.add(c)}
     const hit=box(g,M.arrow,3.2,1.9,1.9,0,0,0,{kind:'grow',i});hit.visible=false;
+    sizeTag(`${growers.findIndex(q=>q.label===h.label)===i?h.label+' ':''}${fmt(h.val)}`,h.at.clone().addScaledVector(h.dir,2.4*k));
   });
 }
 // Every resizable part is a short list of arrows: where it sits, which way it pulls, the size now, its limits, and how to apply a new size.
@@ -1352,6 +1374,23 @@ const sliceP=(pts,k,v)=>{let lo=1e9,hi=-1e9;pts.forEach((p,i)=>{const q=pts[(i+1
 /* what each piece does, for someone who has never built one */
 const WHY={'Bottom plate':'It lies flat on the floor, and every stud stands on it. It gets cut out at the door.','Top plate':'Two boards lie flat along the top of the studs. They tie the walls together and hold up the rafters.',Stud:'It stands up and carries the roof down to the floor.','Corner stud':'An extra stud at the corner, so the inside boards have something to nail to.','King stud':'A full-height stud beside an opening. Wide openings get more than one, because they catch more wind.','Jack stud':'A shorter stud that holds up the header.',Header:'A beam over the opening. It carries the roof across the gap.','Flat header':'This wall does not hold up the roof here, so a board lying flat is enough.','Rough sill':'It holds the window up from below.','Cripple stud':'A short stud above or below an opening. It keeps the 16 inch rhythm going.','Middle beam':'It holds the rafters up halfway, so each one only has to reach half as far.','Middle post':'It carries the roof beam down to its own spot on the foundation.','Post block':'Short blocks that fill the floor under a post, so the weight goes straight down.','Beam post':'A stack of studs in the wall that holds one end of the middle beam.','Ridge post':'A stack of studs that carries the roof beam down to the floor.','Ridge beam':'It holds up the top of every rafter, so the walls do not get pushed outward.',Rafter:'It carries the snow. The notch, called a birdsmouth, sits on the wall.','Fly rafter':'The outside rafter that makes the roof stick out past the wall.','Overhang block':'Holds the outside rafter to the next one.','Porch post':'Holds up the porch roof.','Porch beam':'Holds up the rafters over the porch.','Porch cross beam':'Ties the porch posts together and holds up the post in the middle.','King post':'Carries the end of the roof beam.',Joist:'Holds up the floor.','Side joist':'Doubled up, because the side wall stands on it.','Rim joist':'Closes off the ends of the joists.','Porch joist':'Holds up the porch floor. Treated, because it gets wet.','Porch rim':'Closes off the ends of the porch joists.','Floor beam':'Carries the joists from support to support.',Skid:'A big treated timber that lies on the gravel.','Timber post':'A thick post that holds up the roof. The studs between are only there for the siding and wool.','Timber beam':'Lies on top of the posts and holds up the rafters.','Knee brace':'A diagonal piece that keeps the frame from leaning.','Infill stud':'It only holds the siding and wool. Notch it around the braces.'};
 const GRP={roof:'Roof',walls:'Walls',porch:'Porch',floor:'Floor',base:'Beams under the floor'},showG={roof:1,walls:1,porch:1,floor:1,base:1};
+// The orange arrows say how big the thing is right now. at: just past the tip of the arrow
+function sizeTag(t,at,cls=''){const e=document.createElement('b');e.textContent=t;e.className=cls;e.at=at;$('sizes').append(e)}
+function placeSizes(){
+  const f=freeArea(),L=[...$('sizes').children].map(t=>{const v=t.at.clone().project(camera);return {t,w:t.offsetWidth,h:t.offsetHeight,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,off:v.z>1}}),y0=innerWidth>700?64:f.y0+4;
+  const tops=[...$('dock').children].filter(e=>!e.hidden&&e.offsetHeight).map(e=>e.getBoundingClientRect().top),y1=Math.min(f.y1,...tops)-4,R=$('gauges').getBoundingClientRect(),x1=innerWidth>700&&!$('drop').hidden?f.x1:innerWidth;
+  for(const q of L){q.x=clamp(q.x-q.w/2,6,Math.max(6,x1-q.w-6));q.y=clamp(q.y-q.h/2,y0,Math.max(y0,y1-q.h));if(innerWidth>700&&q.x+q.w>R.left-6&&q.y<R.bottom+4)q.y=R.bottom+6}
+  const hit=(a,b)=>Math.abs(a.y-b.y)<a.h+3&&a.x<b.x+b.w+4&&b.x<a.x+a.w+4;L.forEach((q,i)=>{for(let n=0;n<6;n++){const p=L.slice(0,i).find(p=>hit(p,q));if(!p)break;q.y=p.y+p.h+4<=y1-q.h?p.y+p.h+4:p.y-q.h-4}});
+  for(const q of L){q.t.style.visibility=q.off?'hidden':'';q.t.style.transform=`translate(${q.x}px,${q.y}px)`}
+}
+// What the picked thing is made of, floating over it
+function madeTag(s){
+  const p=sel,m=madeOf(s,p);if(!m||p.kind==='porch'&&!s.porch||['bench','stove'].includes(p.kind)&&!isSauna(s))return;const o=thing(s,p);let at;if(p.id&&!o)return;
+  if(o?.wall){const g=placed[o.wall];g.updateWorldMatrix(true,false);at=g.localToWorld(new THREE.Vector3(o.u,o.v+o.h+.5,o.in?-T-.3:.3))}else if(o)at=new THREE.Vector3(o.x,upOf(o)+o.h+.6,o.z);
+  else if(p.kind==='bench'){const B=benchOf(s);at=new THREE.Vector3(0,FLOOR+B.h+.7,-s.d/2+T+B.d/2)}else if(p.kind==='stove'){const q=stoveAt(s,D0(s));at=new THREE.Vector3(q.sx,FLOOR+2.2*q.k+1,q.sz)}else at=new THREE.Vector3(0,FLOOR+.5,s.d/2+s.porch*.6);
+  sizeTag(`${o?ALL[o.kind].label:{bench:'Benches',stove:'Stove',porch:'Porch'}[p.kind]}: ${MATS[m].n.toLowerCase()}`,at,'made');
+}
+const D0=s=>derived(s).stove;
 function label(t,at,cls='lab'){const e=document.createElement('b');e.textContent=t;e.className=cls;e.at=at;$('tags').append(e)}
 const glow=(k,parent)=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(k.geometry,30),line);e.position.copy(k.position);e.renderOrder=9;parent.add(e)};
 const hotM=mat('#d8431a'),warnM=mat('#d99a2b'),iceM=new THREE.MeshBasicMaterial({color:'#6fa8d6',transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
@@ -1774,24 +1813,25 @@ function measureFor(part){ // the number to show for an arrow, before or during 
   return '';
 }
 canvas.addEventListener('pointerleave',()=>{if(!drag)measure('');ghost.removeFromParent();dirty=true});
+const onArrow=p=>p?.kind==='grow'||p?.kind==='handle'?'':measureFor(p); // those arrows already say it
 canvas.addEventListener('pointermove',e=>{
   if(!e.isPrimary)return;cast(e);mx=e.clientX;my=e.clientY;
   if(drag?.draw){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(drag.moved)drawing();return}
   if(!drag&&S.step==='shape'&&!S.drawn){canvas.style.cursor='crosshair';return}
   if(adding&&!drag){canvas.style.cursor='crosshair';showGhost();return}
-  if(!drag){const part=pick(),k=part?.kind;measure(measureFor(part));canvas.style.cursor=ALL[k]?'grab':k==='handle'||k==='slice'||k==='grow'?'move':k?'pointer':'default';return}
+  if(!drag){const part=pick(),k=part?.kind;measure(onArrow(part));canvas.style.cursor=ALL[k]?'grab':k==='handle'||k==='slice'||k==='grow'?'move':k?'pointer':'default';return}
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
   if(drag.moved)clearTimeout(press);
   if(!drag.live||!drag.moved)return;
   if(drag.part.kind==='slice'){const [a,b]=cutSpan(S);cut.p=clamp(cutAt()-drag.off,a,b);syncCut();build(S);measure(measureFor(drag.part));return}
   if(drag.part.kind==='grow'){
     const h=drag.h,v=clamp(Math.round((h.val+(along(h)-drag.off)*h.mult)/h.step)*h.step,h.min,h.max),n=copy(gesture);
-    if(h.set(n,v)&&JSON.stringify(n)!==JSON.stringify(S)){S=n;refresh()}measure(measureFor(drag.part));return;
+    if(h.set(n,v)&&JSON.stringify(n)!==JSON.stringify(S)){S=n;refresh()}return;
   }
   if(drag.part.kind==='handle'){
     const g=ground(),ax=drag.part.axis,v=clamp(Math.round(((ax==='w'?g.x:g.z)-drag.off)*2),6,maxOf(S));
     if(v!==S[ax]&&bare(S)){S[ax]=v;refresh()}else if(v!==S[ax]){const n=copy(gesture);n[ax]=v;scaleOpen(gesture,n);shiftStuff(gesture,n);if(tidy(n)){if(n.step)fitFound(n);S=n;refresh()}}
-    measure(measureFor(drag.part));return;
+    return;
   }
   const f=(S.stuff||[]).find(o=>o.id===drag.part.id);
   if(f){
@@ -1979,6 +2019,9 @@ function hear(t){
   if(has(/cheap|less money|save money|too expensive|under budget/))return change(s=>{if(s.porch)s.porch=Math.max(0,s.porch-2);else{s.w=Math.max(6,s.w-1);s.d=Math.max(6,s.d-1)}},s=>`I trimmed it a little. Now it's about ${usd(derived(s).cost)}.`,true);
   if(has(/warm|cozy|cozi|cosy|cosi|hotter/)&&!has(/stove/)){return change(s=>{s.h=Math.max(6.5,s.h-.5);s.tiers=2;const o=s.open.filter(o=>o.kind==='window').sort((a,b)=>b.w*b.h-a.w*a.h)[0];if(o){o.w=Math.max(1.5,o.w-1);o.h=Math.max(1.5,o.h-1)}},'Cozier: lower walls, a smaller window and two benches.')}
   if(HUT&&has(/stove|heater|fireplace|chimney/)&&!has(/window|door|wall|roof/))return {ok:false,msg:"I can't add a stove to this one yet. That's only in the sauna for now."};
+  const noun=NOUNS.find(([,q])=>has(q))?.[0]||(has(/sconce|lamp|wall light|\b(a|the|another) light\b|\blights\b/)?'light':has(/\bvent/)?'vent':has(/hook|towel/)?'hooks':has(/window|glass/)?'window':has(/door/)?'door':has(/roof/)?'roof':has(/porch|deck/)?'porch':has(/bench|seat|sit/)?'bench':has(/stove|heater|fire|chimney/)?'stove':has(/wall|siding|sauna|house|building|whole|\bit all\b/)?'wall':null);
+  {const m=[['pt',/treated|pressure/],['plastic',/plastic|composite|trex/],['stainless',/stainless/],['zinc',/galvani[sz]ed/],['iron',/cast iron/],['soap',/soapstone/],['brass',/brass/],['birch',/birch|plywood/],['cedar',/cedar/],['aspen',/aspen/],['hemlock',/hemlock/],['pine',/\bpine\b/],['oak',/\boak\b/],['black',/black steel|\bsteel\b/],['painted',/paint(ed)? .*white|white paint|\bwhite\b/]].find(([,q])=>has(q))?.[0],k=noun||(MADE[sel?.kind]?sel.kind:null);
+    if(!peeled&&!has(/\badd\b|another|remove|delete|lining|siding|roof|ceiling|rafter|stud|beam|joist|\bpost|skid|pier|foundation/)&&!(has(/\bwalls?\b/)&&!noun)&&noun!=='wall'&&k&&MADE[k]&&(m||has(/what.*(made|material|wood)|\bmaterial\b/))){const o=ALL[k]?cur()?.kind===k?cur():things(S).find(o=>o.kind===k):k==='bench'&&!isSauna(S)?things(S).find(o=>o.kind==='seat'):null,p=o?{kind:o.kind,id:o.id}:ALL[k]||k==='bench'&&!isSauna(S)?null:{kind:k};if(!p)return {ok:false,msg:"There isn't one here yet."};sel=p;return m?setMade(p,m):{ok:true,msg:`${o?ALL[o.kind].label:{bench:'Benches',stove:'Stove',porch:'Porch floor'}[k]}: ${MATS[madeOf(S,p)].n.toLowerCase()}. ${matNote(S,p)||'Pick another below if you like.'}`}}}
   {const q=buildTalk(t);if(q)return q}
   if(peeled&&peeled!=='wall'){if(has(/\bfix\b/)){const f=(peeled==='found'?checkFound:checkFrame)(S).find(f=>f.fix);return f?fixIt(f):{ok:true,msg:'Nothing here needs fixing.'}}if(has(/back|close|done|exit/)&&!has(/bigg|small|window|wall|move/)){setPeeled(false);return {ok:true,msg:'Back to your sauna.'}}}
   else if(!has(/roof|ceiling|floor|window|door|porch|paint/)){const w=wallTalk(t);if(w)return w}
@@ -1990,7 +2033,6 @@ function hear(t){
   if(has(/outside|roof back/)){setInside(false);return {ok:true,msg:'Back outside.'}}
   if(has(/night|dark out/)){setNight(true);return {ok:true,msg:'Lights on.'}}
   if(has(/\bday|morning/)){setNight(false);return {ok:true,msg:'Good morning.'}}
-  const noun=NOUNS.find(([,q])=>has(q))?.[0]||(has(/sconce|lamp|wall light|\b(a|the|another) light\b|\blights\b/)?'light':has(/\bvent/)?'vent':has(/hook|towel/)?'hooks':has(/window|glass/)?'window':has(/door/)?'door':has(/roof/)?'roof':has(/porch|deck/)?'porch':has(/bench|seat|sit/)?'bench':has(/stove|heater|fire|chimney/)?'stove':has(/wall|siding|sauna|house|building|whole|\bit all\b/)?'wall':null);
   const add=has(/\badd\b|another|\bput\b|\bwant (a|an)\b|need (a|an)|give (me|it) (a|an)|more windows/),on=noun==='bench'&&(add||HUT)?'seat':noun||sel?.kind||'wall',rem=has(/remove|delete|take (out|away|off)|get rid|\bno\b|without/);
   if(add&&!noun)return {ok:false,msg:HUT?HELP2:HELP};
   if(sel?.kind==='door'&&!noun&&(up||down))return bigger(up?1:-1);
@@ -2093,6 +2135,7 @@ const OPS={ // each one returns {ok,msg}. far collects what landed somewhere els
 };
 const PARTOF={rafters:'raft',roof_beam:'ridge',middle_beam:'mid',porch_side_beams:'eave',porch_front_beam:'cross',timber_beams:'plate',over_openings:'head',floor_boards:'joist',floor_beams:'base',inside_posts:'post',porch_posts:'pp'},GAPOF={studs:'oc',rafters:'roc',floor:'joc'};
 Object.assign(OPS,{
+  material(q){const o=q.id!=null?things(S).find(o=>o.id===+q.id):null;if(q.id!=null&&!o)return {ok:false,msg:`There is nothing with id ${+q.id||'?'}.`};if(!o&&!['bench','stove','porch'].includes(q.part))return {ok:false,msg:'Give an id, or part bench, stove or porch.'};return setMade(o?{kind:o.kind,id:o.id}:{kind:q.part},String(q.material))},
   part(q){const o={},b=numIn(q.w,1,16),d=numIn(q.d,2.5,24),n=numIn(q.count,1,4);if(b!=null)o.b=b;if(d!=null)o.d=d;if(n!=null)o.n=Math.round(n);if(q.wood!=null){if(!Object.hasOwn(WOOD,q.wood))return {ok:false,msg:`I don't know the wood ${nm(q.wood)}.`};o.wood=q.wood}
     if(q.part==='studs'){if(q.auto||o.n!=null)return {ok:false,msg:'Studs need a width and depth.'};if(o.wood==='lvl')return {ok:false,msg:'Studs are plain wood here.'};if(o.b!=null)o.b=struct(S).tim?Math.max(4,o.b):Math.min(4,o.b);if(o.d!=null)o.d=Math.min(12,o.d);return setStud(o)}
     if(!Object.hasOwn(PARTOF,q.part))return {ok:false,msg:`There is no part called ${nm(q.part)}.`};const k=PARTOF[q.part];if(o.wood==='lvl'&&(PARTS[k].big||PARTS[k].tim||k==='joist'))return {ok:false,msg:'Engineered boards are for beams and rafters here.'};return setPart(k,q.auto?null:o)},
@@ -2129,10 +2172,10 @@ function tellDesign(){ // the design, small enough to read
   const st=site(S),base={use:useOf(S),name:nameOf(S),site:{town:st.place||null,snow:st.snow,frost:st.frost,soil:st.soil,trees:st.trees,wind:st.wind,...(st.spot?.soil?{soil_map:st.spot.soil}:{})}};if(bare(S))return {no_building_yet:true,...base,...(S.drawn?{w:S.w,d:S.d}:{})};
   const D=derived(S),F=foundOf(S),B=benchOf(S),pk=S.slope*(S.roof==='gable'?S.w/2:S.d);
   return {...base,w:S.w,d:S.d,h:S.h,porch:S.porch,roof:{kind:S.roof,slope:S.slope,color:S.roofC,highest_point:r2(S.h+pk)},siding_color:S.siding,
-    on_walls:S.open.map(o=>({id:o.id,kind:o.kind,wall:o.wall,u:r2(o.u),v:r2(o.v),w:r2(o.w),h:r2(o.h),...(o.in?{inside:true}:{})})),
-    on_floor:(S.stuff||[]).map(o=>({id:o.id,kind:o.kind,x:r2(o.x),z:r2(o.z),turn:o.rot,w:r2(o.w),d:r2(o.d),h:r2(o.h),where:{i:'inside',p:'porch',g:'outside'}[o.at]})),
-    ...(isSauna(S)?{bench:{tiers:S.tiers,w:r2(B.w),d:r2(B.d),h:r2(B.h)},stove:{kind:S.stove,size:D.stove,...(q=>({x:r2(q.sx),z:r2(q.sz)}))(stoveAt(S,D.stove))},seats:D.seats}:{window_area_percent_of_floor:Math.round(D.day*100)}),
-    wall_layers_inside_to_outside:asmOf(S).map(l=>l.join(':')),wall_R:Math.round(rOf(asmOf(S))),stud_spacing_in:S.oc||16,floor_spacing_in:S.joc||S.oc||16,parts:Object.fromEntries([['studs',`${nomOf(D.st.tim?D.st.tb:D.st.sb,D.st.ft*12,D.st.sw)}`],...Object.entries(PARTOF).map(([n,k])=>[n,PARTS[k].get(D.st,S)]).filter(x=>x[1]).map(([n,x])=>[n,`${partWord(x)}, ${Math.round(x.r*100)}% used${x.own?', picked by the person':''}`])]),advanced_framing:Object.keys(advOf(S)),roof_frame:(q=>({rafters:raftOf(S),size:q.rword,spacing_in:Math.round(q.roc),reach_ft:r2(q.span),percent_used:Math.round(q.rr*100),snow_on_roof:Math.round(q.sn.side),middle_support:q.mid?{beam:`${q.mid.n} ${q.mid.nom}`,posts:q.mid.posts.length,feet_under_it:r2(q.mid.under)}:q.post?'post under the roof beam':null}))(D.st),foundation:{type:F.type,size:F.size,more:F.more},
+    on_walls:S.open.map(o=>({id:o.id,kind:o.kind,wall:o.wall,u:r2(o.u),v:r2(o.v),w:r2(o.w),h:r2(o.h),...(madeOf(S,o)?{material:madeOf(S,o)}:{}),...(o.in?{inside:true}:{})})),
+    on_floor:(S.stuff||[]).map(o=>({id:o.id,kind:o.kind,x:r2(o.x),z:r2(o.z),turn:o.rot,material:madeOf(S,o),w:r2(o.w),d:r2(o.d),h:r2(o.h),where:{i:'inside',p:'porch',g:'outside'}[o.at]})),
+    ...(isSauna(S)?{bench:{tiers:S.tiers,w:r2(B.w),d:r2(B.d),h:r2(B.h),material:madeOf(S,{kind:'bench'})},stove:{kind:S.stove,material:madeOf(S,{kind:'stove'}),size:D.stove,...(q=>({x:r2(q.sx),z:r2(q.sz)}))(stoveAt(S,D.stove))},seats:D.seats}:{window_area_percent_of_floor:Math.round(D.day*100)}),
+    ...(S.porch?{porch_floor:madeOf(S,{kind:'porch'})}:{}),wall_layers_inside_to_outside:asmOf(S).map(l=>l.join(':')),wall_R:Math.round(rOf(asmOf(S))),stud_spacing_in:S.oc||16,floor_spacing_in:S.joc||S.oc||16,parts:Object.fromEntries([['studs',`${nomOf(D.st.tim?D.st.tb:D.st.sb,D.st.ft*12,D.st.sw)}`],...Object.entries(PARTOF).map(([n,k])=>[n,PARTS[k].get(D.st,S)]).filter(x=>x[1]).map(([n,x])=>[n,`${partWord(x)}, ${Math.round(x.r*100)}% used${x.own?', picked by the person':''}`])]),advanced_framing:Object.keys(advOf(S)),roof_frame:(q=>({rafters:raftOf(S),size:q.rword,spacing_in:Math.round(q.roc),reach_ft:r2(q.span),percent_used:Math.round(q.rr*100),snow_on_roof:Math.round(q.sn.side),middle_support:q.mid?{beam:`${q.mid.n} ${q.mid.nom}`,posts:q.mid.posts.length,feet_under_it:r2(q.mid.under)}:q.post?'post under the roof beam':null}))(D.st),foundation:{type:F.type,size:F.size,more:F.more},
     cost:D.cost,budget:budget(),cost_lines:costs(S).rows.map(x=>`${x.k} = ${x.n}: ${x.q} ${x.u} at $${x.p}${x.have?`, has ${x.have}`:''}`),strength_percent_used:Object.fromEntries(loads(S).map(l=>[l.n,Math.round(l.r*100)])),warnings:[...alarms(S),...checkWall(asmOf(S))].map(f=>(f.bad?'MUST FIX: ':'note: ')+f.title+'. '+f.text),
     person_has_selected:sel?(cur()?{id:sel.id,kind:sel.kind}:{kind:sel.kind,...(sel.wall?{wall:sel.wall}:{})}):null,looking:peeled?`${peeled} pulled apart`:cut?'sliced open':inside?'inside':'outside'};
 }
@@ -2157,6 +2200,7 @@ CHANGES
 {"op":"add","kind":"table","where":"inside|porch|outside","x":0,"z":2,"turn":0,"w":4,"d":2.5,"h":2.5} for floor things: ${Object.entries(STUFF).map(([k,q])=>`${k}${ONLY.sauna.includes(k)?' (sauna only)':ONLY.home.includes(k)?' (not in a sauna)':''} ${q.size.join('x')}${q.lim?' '+Object.entries(q.lim).map(([a,l])=>`${a} ${l[0]}-${l[1]}`).join(' '):' fixed'}`).join('; ')}. Sizes are w x d x h. A seat is a bench. Only a table, seat, steps, cabinet, chair, bucket or rack can go on a porch, and a rack is never inside.
 {"op":"edit","id":3, ...any of wall,u,v,w,h,inside or x,z,turn,w,d,h,where} moves or resizes something that is there.
 {"op":"remove","id":3}
+{"op":"material","id":3,"material":"cedar"} what a thing is made of. For the built-in ones use "part":"bench|stove|porch" in place of "id". Choices: ${Object.entries(MADE).map(([k,l])=>`${k}: ${l.join(' ')}`).join('; ')}. The first is the usual one. In a hot sauna, use bare soft wood where skin touches: no treated wood, plastic, paint or metal.
 {"op":"bench","tiers":2,"w":7,"d":2,"h":3} the built-in sauna benches along the back wall. {"op":"stove","kind":"wood|electric"} sauna only.
 {"op":"layer","layer":"siding","product":"lap"} picks a product for a wall layer, adds the layer if it is missing, or removes it with "product":null. Layers and products: ${Object.entries(P).map(([k,g])=>`${k} (${g.name.toLowerCase()}): ${Object.entries(g.list).map(([i,q])=>`${i}=${q.n}`).join(', ')}`).join(' | ')}.
 {"op":"spacing","what":"studs|rafters|floor|all","inches":16} any number: studs 8 to 24, rafters 8 to 48, floor boards 8 to 32. Usual ones are 12, 16 and 24.
@@ -2297,10 +2341,24 @@ function syncStep(){
 function plan(){const n=innerWidth<innerHeight,d=n?74:56;controls.target.set(0,0,n?6:7);camera.position.set(0,d*.78,d*.62+(n?0:7));controls.update();dirty=true} // looking down at the ground, with room to draw
 
 /* ---------- panels ---------- */
+function setMade(p,k){
+  const l=MADE[p?.kind];if(!l)return {ok:false,msg:"I can't change what that is made of yet."};const o=thing(S,p),nm=o?`The ${ALL[o.kind].name}`:{bench:'The benches',stove:'The stove',porch:'The porch floor'}[p.kind];
+  if(p.kind==='porch'&&!S.porch||['bench','stove'].includes(p.kind)&&!isSauna(S)||p.id&&!o)return {ok:false,msg:"There isn't one here yet."};
+  if(!l.includes(k))return {ok:false,msg:`${nm} can be ${l.map(x=>MATS[x].n.toLowerCase()).join(', ')}.`};
+  if(madeOf(S,p)===k)return {ok:true,msg:`${nm}: already ${MATS[k].n.toLowerCase()}. ${matNote(S,p)}`.trim()};
+  const was=costs(S).total,q=o?{kind:o.kind,id:o.id}:{kind:p.kind};
+  return change(s=>{if(o){const c=thing(s,q);if(k===l[0])delete c.mat;else c.mat=k}else{s.mats={...s.mats,[p.kind]:k};if(k===l[0])delete s.mats[p.kind];if(!Object.keys(s.mats).length)delete s.mats}},
+    s=>{const d=costs(s).total-was,x=matNote(s,q);return `${nm}: ${MATS[k].n.toLowerCase()} now.${Math.abs(d)>=10?` About ${usd(Math.abs(d))} ${d>0?'more':'less'}.`:''}${x?' '+x:''}`});
+}
+function drawMats(){
+  const box=$('mats'),p=sel,m=!bare(S)&&!peeled&&!adding&&!cut&&!bones&&pane!=='load'?madeOf(S,p):null;box.hidden=!m||p.kind==='porch'&&!S.porch;if(box.hidden){box.replaceChildren();return}
+  const left=box.dataset.for===p.kind+p.id?box.scrollLeft:0,note=matNote(S,p);box.dataset.for=p.kind+p.id;
+  box.replaceChildren(el('b','','Made of'),...MADE[p.kind].map(k=>{const b=el('button'),i=el('i');i.style.setProperty('--c',MATS[k].c);b.append(i,MATS[k].n);b.setAttribute('aria-pressed',k===m);b.onclick=()=>act(setMade(p,k));return b}),...(note?[el('p','',note)]:[]));box.scrollLeft=left;
+}
 function select(p){
   if(p?.kind==='mem')return pickMem(p.i);
   sel=p;const say={wall:'The walls. Pick a color, or see the layers to choose what goes inside them.',roof:'The roof. Steeper or flatter?',window:'This window. Drag it, or make it bigger.',door:'The door. Drag it anywhere on the walls.',bench:'The benches. Hot air rises, so the top bench is hottest.',stove:'The stove. It heats the rocks.',porch:'The porch. A good spot to cool off.',light:'This wall light. Drag it anywhere.',vent:'This vent lets fresh air in. Low by the stove is a good spot.',hooks:'Towel hooks. Drag them anywhere.',thermo:'A thermometer. It reads best up high, near the top bench.',timer:'A sand timer. Fifteen minutes is plenty.',drain:'The floor drain. Water runs to it when you wash the floor.',seat:'A bench you can move around.',steps:'Steps. I keep each one low enough to climb easily.',cabinet:'A cabinet for towels and robes.',bucket:'A bucket and ladle, for splashing water on the rocks.',rack:'A firewood rack. A little roof keeps the wood dry.',bed:'The bed. Drag it anywhere inside.',table:'A table. It works as a desk too.',chair:'A chair.',shelf:'A bookshelf. Screw tall ones to the wall so they can not tip.'};if(HUT)Object.assign(say,{vent:'This vent lets fresh air in.',hooks:'Hooks, for coats and bags.',drain:'The floor drain.',cabinet:'A cabinet, for whatever you need to hide.'});
-  reply(p?say[p.kind]:S.step?stepMsg(S):'Tap any part of your sauna, or type what you want.');refresh();
+  reply(p?say[p.kind]+(madeOf(S,p)?` Made of ${MATS[madeOf(S,p)].n.toLowerCase()}.`:''):S.step?stepMsg(S):'Tap any part of your sauna, or type what you want.');refresh();
 }
 const sw=(on,list)=>list.map(c=>({c:on==='roof'?ROOF[c]:SIDING[c][0],label:`${on==='roof'?'Roof':'Walls'}: ${c}`,go:()=>paint(on,c)}));
 function quick(){
@@ -2562,7 +2620,7 @@ let actions=[];
 function fresh(){if(peeled){buildSample();drawPanel()}drawAlert();if(!$('sheet').hidden)drawSheet();gauges()}
 function refresh(){
   if(iso&&((iso.id&&!things(S).some(o=>o.id===iso.id))||(iso.kind==='porch'&&!S.porch))&&!drag){iso=null;sel=null;$('tools').hidden=false;$('isobar').hidden=true;controls.minDistance=14;frame()}
-  if(cut){const [a,b]=cutSpan(S);cut.p=clamp(cut.p,a,b);syncCut()}build(S);if(!bare(S))fresh();if(bare(S))$('alert').hidden=true;actions=quick();const q=$('quick');q.replaceChildren(...actions.map(a=>{const b=document.createElement('button');if(a.c){b.className='sw';b.style.background=a.c;b.title=a.label;b.setAttribute('aria-label',a.label)}else b.textContent=ours(a.label);if(a.cls)b.className=a.cls;if(a.on!=null)b.setAttribute('aria-pressed',a.on);b.onclick=()=>act(a.go());return b}));if(peeled==='wall'){const e=(t,c)=>{const x=document.createElement('span');x.className=c;x.textContent=t;return x};q.prepend(e('Inside','end'));q.append(e('Outside','end cold'));const on=q.querySelector('.on');if(on)q.scrollLeft=on.offsetLeft-q.offsetLeft-60}
+  if(cut){const [a,b]=cutSpan(S);cut.p=clamp(cut.p,a,b);syncCut()}build(S);if(!bare(S))fresh();if(bare(S))$('alert').hidden=true;drawMats();actions=quick();const q=$('quick');q.replaceChildren(...actions.map(a=>{const b=document.createElement('button');if(a.c){b.className='sw';b.style.background=a.c;b.title=a.label;b.setAttribute('aria-label',a.label)}else b.textContent=ours(a.label);if(a.cls)b.className=a.cls;if(a.on!=null)b.setAttribute('aria-pressed',a.on);b.onclick=()=>act(a.go());return b}));if(peeled==='wall'){const e=(t,c)=>{const x=document.createElement('span');x.className=c;x.textContent=t;return x};q.prepend(e('Inside','end'));q.append(e('Outside','end cold'));const on=q.querySelector('.on');if(on)q.scrollLeft=on.offsetLeft-q.offsetLeft-60}
   syncStep();$('undo').disabled=!past.length;$('redo').disabled=!future.length;
   $('say').placeholder=S.step&&!sel&&!peeled?{use:'A clubhouse',shape:'12 by 16',walls:'8 feet tall',roof:'Make it steeper',open:'Add a window on the back'}[S.step]:peeled==='found'?'Use screw piles, or frost is 6 feet':peeled==='frame'?'Use a timber frame':peeled?'Use polyiso, or add strapping':({window:'Make this window bigger',door:'Move it to the left',roof:'Make it steeper',wall:'Paint it black',bench:'Two benches',stove:'Make it electric',porch:'Make the porch bigger',light:'Move it higher',vent:'Move it lower',hooks:'Move it left',seat:'Make it wider',cabinet:'Make it taller',steps:'Make them wider',rack:'Make it wider',drain:'Move it left',bed:'Make it wider',table:'Make it longer',chair:'Turn it',shelf:'Make it taller'})[sel?.kind]||(HUT?'Make it 2 feet wider':'Make it fit 6 people');
   if(!drag&&!$('app').hidden)try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{}
@@ -2588,7 +2646,7 @@ $('cards').replaceChildren(...[...STARTERS,{...BLANK,step:'shape',drawn:1}].map(
 }));
 function setNightQuiet(v){night=v;light()}
 night=false;light();shooting=false;size();resume();window.ready=true;
-(function loop(){requestAnimationFrame(loop);if($('app').hidden)return;controls.update();if(dirty){dirty=false;renderer.render(scene,camera);if(peeled||loadOn)placeTags()}})();
+(function loop(){requestAnimationFrame(loop);if($('app').hidden)return;controls.update();if(dirty){dirty=false;renderer.render(scene,camera);if(peeled||loadOn)placeTags();$('sizes').hidden=!!peeled;if(!peeled)placeSizes()}})();
 const hot=window.claude?.hot;hot?.snapshot(()=>$('app').hidden?null:{S,past:past.slice(-20),future});
 if(hot?.ready)hot.ready(d=>{if(d?.S)open(d.S,d)});
 </script>
